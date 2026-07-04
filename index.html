@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Agent Dashboard – Sarah | Concise Finance</title>
+<title>Sarah Dashboard v5 | Concise Finance</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
   :root{
@@ -62,7 +62,7 @@
 </aside>
 <main>
   <header>
-    <div><h1 id="viewTitle">AI Agent Dashboard – Sarah</h1><div class="subtitle">Live call performance, appointments and reminder status</div></div>
+    <div><h1 id="viewTitle">AI Agent Dashboard – Sarah</h1><div class="subtitle">Sarah v5 · live calls, bookings and two-stage reminder tracking</div></div>
     <div class="header-right"><button class="install-help" onclick="showInstallHelp()">Add to phone</button>
       <div class="clock" id="sydClock">—</div><div class="updated">Updated: <span id="updatedAgo">—</span> <button title="Refresh now" onclick="fetchData()">↻</button></div></div>
   </header>
@@ -80,7 +80,7 @@
       <div class="kpi"><div class="label">Average Call</div><div class="value" id="kAvg">—</div><div class="hint">Average duration</div></div>
     </section>
     <section class="kpis">
-      <div class="kpi warn"><div class="label">Reminders Pending</div><div class="value" id="kPending">—</div><div class="hint">Booked but not reminded</div></div>
+      <div class="kpi warn"><div class="label">Reminders Pending</div><div class="value" id="kPending">—</div><div class="hint">1hr or 15min not sent</div></div>
       <div class="kpi"><div class="label">Upcoming Appts</div><div class="value" id="kUpcoming">—</div><div class="hint">Future appointments</div></div>
       <div class="kpi"><div class="label">Reach Rate</div><div class="value" id="kReach">—</div><div class="hint">Not no-answer/voicemail</div></div>
       <div class="kpi"><div class="label">Top Outcome</div><div class="value small" id="kTop">—</div><div class="hint">Most common result</div></div>
@@ -116,7 +116,7 @@
   <div class="view" id="view-calllog">
     <section class="grid single"><div class="card"><h3>Call Log</h3><input class="search" id="logSearch" placeholder="Search client, phone, outcome or call ID..."><table id="logTable"></table></div></section>
   </div>
-  <footer class="note">Auto-refreshes every 60 seconds · Source: Google Sheets tabs “Call Log” and “Sheet2”</footer>
+  <footer class="note">Auto-refreshes every 60 seconds · Source: Google Sheets “Call Log” · Sarah Dashboard v5</footer>
 </main>
 
 <script>
@@ -137,12 +137,64 @@ function raw(row,i){return row.c&&row.c[i]? row.c[i].v : ""}
 function norm(s){return String(s||"").trim().toLowerCase()}
 function parseGDate(v){if(v instanceof Date)return v;if(typeof v==="string"){let m=v.match(/^Date\((\d+),(\d+),(\d+),(\d+),(\d+),?(\d+)?\)$/);if(m)return new Date(+m[1],+m[2],+m[3],+m[4],+m[5],+(m[6]||0));let d=new Date(v);if(!isNaN(d))return d;}return null}
 function parseAnyDate(v){if(!v)return null;if(v instanceof Date)return v;let s=String(v).trim();let d=new Date(s);if(!isNaN(d))return d;let m=s.match(/^(\d{2})\/(\d{2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/);if(m)return new Date(+m[3],+m[2]-1,+m[1],+m[4],+m[5],+(m[6]||0));return null}
-function parseCallLog(json){const rows=json.table?.rows||[];if(!rows.length)return[];const headers=rows[0].c.map(c=>norm(c?.v||c?.f));const idx=name=>headers.findIndex(h=>h===norm(name));const ix={ts:idx("Call Time Stamp"),client:idx("Example Client"),phone:idx("Phone"),outcome:idx("Outcome"),type:idx("Enquiry Type"),ended:idx("How Call Ended"),dur:idx("Duration (Sec)"),appt:idx("Appointment Time"),booked:idx("Booked"),id:idx("Call ID"),reminder:idx("Reminder")};return rows.slice(1).map((r,n)=>{let client=cell(r,ix.client);let ts=cell(r,ix.ts)||raw(r,ix.ts);let appt=cell(r,ix.appt)||raw(r,ix.appt);return{row:n+2,ts,tsDate:parseAnyDate(ts)||parseGDate(raw(r,ix.ts)),client:String(client||"").replace(/\n/g," ").trim(),phone:String(cell(r,ix.phone)||""),outcome:String(cell(r,ix.outcome)||"").trim(),type:String(cell(r,ix.type)||"").trim(),ended:String(cell(r,ix.ended)||"").trim(),duration:Number(cell(r,ix.dur)||0),appt,apptDate:parseAnyDate(appt)||parseGDate(raw(r,ix.appt)),booked:/^yes$/i.test(String(cell(r,ix.booked)||""))||/appointment booked/i.test(String(cell(r,ix.outcome)||"")),callId:String(cell(r,ix.id)||""),reminder:String(cell(r,ix.reminder)||"").trim()||"No"};}).filter(r=>r.client||r.phone||r.callId||r.outcome)}
+function isYes(v){return /^yes$/i.test(String(v||"" ).trim()) || /^sent$/i.test(String(v||"").trim())}
+function parseCallLog(json){
+  const rows=json.table?.rows||[]; if(!rows.length)return[];
+  const headers=rows[0].c.map(c=>norm(c?.v||c?.f));
+  const idx=(...names)=>{for(const name of names){const i=headers.findIndex(h=>h===norm(name)); if(i>-1)return i;} return -1};
+  const ix={
+    ts:idx("Call Time Stamp","Date Called","Call Timestamp"),
+    client:idx("Example Client","Client","Client Name","Full Name"),
+    phone:idx("Phone","Phone Number"),
+    outcome:idx("Outcome","Call Outcome"),
+    type:idx("Enquiry Type","Enquiry"),
+    ended:idx("How Call Ended","Disconnection Reason"),
+    dur:idx("Duration (Sec)","Duration","Duration Seconds"),
+    appt:idx("Appointment Time","Start Time"),
+    booked:idx("Booked","Appointment Booked"),
+    id:idx("Call ID","Call Id"),
+    reminder:idx("Reminder"),
+    oneHour:idx("One Hour Reminder","1 Hour Reminder","Reminder 1hr Sent"),
+    fifteen:idx("15 Minute Reminder","15 Min Reminder","15 Minute Reminder Sent")
+  };
+  return rows.slice(1).map((r,n)=>{
+    let client=cell(r,ix.client); let ts=cell(r,ix.ts)||raw(r,ix.ts); let appt=cell(r,ix.appt)||raw(r,ix.appt);
+    let one=String(cell(r,ix.oneHour)||"").trim(); let fifteen=String(cell(r,ix.fifteen)||"").trim();
+    let oldReminder=String(cell(r,ix.reminder)||"").trim();
+    return{
+      row:n+2, ts, tsDate:parseAnyDate(ts)||parseGDate(raw(r,ix.ts)),
+      client:String(client||"").replace(/\n/g," ").trim(), phone:String(cell(r,ix.phone)||""),
+      outcome:String(cell(r,ix.outcome)||"").trim(), type:String(cell(r,ix.type)||"").trim(), ended:String(cell(r,ix.ended)||"").trim(),
+      duration:Number(cell(r,ix.dur)||0), appt, apptDate:parseAnyDate(appt)||parseGDate(raw(r,ix.appt)),
+      booked:isYes(cell(r,ix.booked))||/appointment booked/i.test(String(cell(r,ix.outcome)||"")),
+      callId:String(cell(r,ix.id)||""), reminder:oldReminder||"No", oneHour:one||oldReminder||"No", fifteen:fifteen||"No"
+    };
+  }).filter(r=>r.client||r.phone||r.callId||r.outcome)
+}
 function parseSummary(json){const rows=json.table?.rows||[];let out=[],types=[],k={total:0,booked:0};let inOut=false;rows.forEach(r=>{let lab=String(cell(r,0)||"").trim(),key=norm(lab),num=Number(cell(r,1)||0);if(key==="outcomes"){inOut=true;return}if(key==="total calls")k.total=num;if(key==="appointments booked")k.booked=num;if(["fixed rate","interest only","equity release","investment property"].includes(key))types.push({name:lab,count:num});if(inOut&&lab&&!isNaN(num))out.push({name:lab,count:num});});return{kpis:k,outcomes:out,types}}
 function inRange(c){if(currentRange==="all"||!c.tsDate)return true;const now=new Date(),d=c.tsDate;const start=new Date(now);if(currentRange==="today"){start.setHours(0,0,0,0);return d>=start}if(currentRange==="week"){start.setDate(now.getDate()-6);start.setHours(0,0,0,0);return d>=start}if(currentRange==="month"){start.setMonth(now.getMonth()-1);start.setHours(0,0,0,0);return d>=start}return true}
-function metrics(){filteredCalls=allCalls.filter(inRange);if(filteredCalls.length){const total=filteredCalls.length,booked=filteredCalls.filter(c=>c.booked).length;const outcomes=countBy(filteredCalls.map(c=>c.outcome|| (c.booked?"Appointment Booked":"Unknown")));const types=countBy(filteredCalls.map(c=>c.type).filter(Boolean));const ended=countBy(filteredCalls.map(c=>c.ended||"Unknown"));const noReach=filteredCalls.filter(c=>/no answer|voicemail|voice mail/i.test(c.outcome)).length;const avg=filteredCalls.reduce((s,c)=>s+(Number(c.duration)||0),0)/total;const upcoming=filteredCalls.filter(c=>c.booked&&c.apptDate&&c.apptDate>=new Date()).sort((a,b)=>a.apptDate-b.apptDate);const pending=filteredCalls.filter(c=>c.booked&&!/^yes$/i.test(c.reminder));return{source:"calllog",total,booked,rate:total?booked/total:0,outcomes,types,ended,reach:total?(total-noReach)/total:null,avg,upcoming,pending,byDay:groupByDay(filteredCalls),byHour:groupByHour(filteredCalls)}}
- if(summaryData){const total=summaryData.kpis.total||summaryData.outcomes.reduce((s,o)=>s+o.count,0);const booked=(summaryData.outcomes.find(o=>norm(o.name)==="appointment booked")?.count ?? summaryData.kpis.booked ?? 0);return{source:"summary",total,booked,rate:total?booked/total:0,outcomes:summaryData.outcomes,types:summaryData.types,ended:[],reach:null,avg:null,upcoming:[],pending:[],byDay:[],byHour:[]}}
- return{source:"empty",total:0,booked:0,rate:0,outcomes:[],types:[],ended:[],reach:null,avg:null,upcoming:[],pending:[],byDay:[],byHour:[]}
+function metrics(){
+  filteredCalls=allCalls.filter(inRange);
+  if(filteredCalls.length){
+    const total=filteredCalls.length, booked=filteredCalls.filter(c=>c.booked).length;
+    const outcomes=countBy(filteredCalls.map(c=>c.outcome|| (c.booked?"Appointment Booked":"Unknown")));
+    const types=countBy(filteredCalls.map(c=>c.type).filter(Boolean));
+    const ended=countBy(filteredCalls.map(c=>c.ended||"Unknown"));
+    const noReach=filteredCalls.filter(c=>/no answer|voicemail|voice mail/i.test(c.outcome)).length;
+    const avg=filteredCalls.reduce((s,c)=>s+(Number(c.duration)||0),0)/total;
+    const now=new Date();
+    const upcoming=filteredCalls.filter(c=>c.booked&&c.apptDate&&c.apptDate>=now).sort((a,b)=>a.apptDate-b.apptDate);
+    const pending=filteredCalls.filter(c=>c.booked&&(!isYes(c.oneHour)||!isYes(c.fifteen)));
+    const onePending=filteredCalls.filter(c=>c.booked&&!isYes(c.oneHour));
+    const fifteenPending=filteredCalls.filter(c=>c.booked&&!isYes(c.fifteen));
+    return{source:"calllog",total,booked,rate:total?Math.min(booked/total,1):0,outcomes,types,ended,reach:total?(total-noReach)/total:null,avg,upcoming,pending,onePending,fifteenPending,byDay:groupByDay(filteredCalls),byHour:groupByHour(filteredCalls)}
+  }
+  if(summaryData){
+    const total=summaryData.kpis.total||summaryData.outcomes.reduce((s,o)=>s+o.count,0);
+    const booked=(summaryData.outcomes.find(o=>norm(o.name)==="appointment booked")?.count ?? summaryData.kpis.booked ?? 0);
+    return{source:"summary",total,booked,rate:total?Math.min(booked/total,1):0,outcomes:summaryData.outcomes,types:summaryData.types,ended:[],reach:null,avg:null,upcoming:[],pending:[],onePending:[],fifteenPending:[],byDay:[],byHour:[]}
+  }
+  return{source:"empty",total:0,booked:0,rate:0,outcomes:[],types:[],ended:[],reach:null,avg:null,upcoming:[],pending:[],onePending:[],fifteenPending:[],byDay:[],byHour:[]}
 }
 function countBy(vals){let m={};vals.forEach(v=>{v=String(v||"Unknown").trim()||"Unknown";m[v]=(m[v]||0)+1});return Object.entries(m).map(([name,count])=>({name,count})).sort((a,b)=>b.count-a.count)}
 function groupByDay(rows){let m={};rows.forEach(c=>{if(!c.tsDate)return;let k=c.tsDate.toLocaleDateString("en-AU",{day:"2-digit",month:"short"});m[k]=(m[k]||0)+1});return Object.entries(m).map(([name,count])=>({name,count}))}
@@ -153,9 +205,29 @@ function set(id,v){document.getElementById(id).textContent=v}
 const colors={"Appointment Booked":"#2e9e5b","No Answer":"#8a99ab","Voicemail":"#7a5cc5","Call Back Later":"#e6a817","Unknown":"#8a99ab"};function col(n,i){return colors[n]||["#2e9e5b","#e6a817","#7a5cc5","#2d6cb5","#d84a44","#21a7a5","#8a99ab"][i%7]}
 function chart(id,type,items,label){const el=document.getElementById(id);if(!el||el.offsetParent===null)return;if(charts[id])charts[id].destroy();charts[id]=new Chart(el,{type,data:{labels:items.map(x=>x.name),datasets:[{label:label||"Calls",data:items.map(x=>x.count),backgroundColor:items.map((x,i)=>col(x.name,i)),borderColor:type==="line"?"#2d6cb5":"#fff",borderWidth:type==="line"?2:2,tension:.3,borderRadius:5}]},options:{maintainAspectRatio:false,plugins:{legend:{display:type!=="bar"&&type!=="line",position:"right"}},scales:type==="doughnut"?{}:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:"#edf2f7"}},x:{grid:{display:false}}},cutout:type==="doughnut"?"62%":undefined}})}
 function renderCharts(m){chart("chartOutcomes","doughnut",m.outcomes);chart("chartByDay","bar",m.byDay);chart("chartEnded","bar",m.ended);chart("chartHour","bar",m.byHour);chart("chartEnquiry","bar",m.types)}
-function renderUpcoming(m){const box=document.getElementById("upcomingList");const list=m.upcoming.slice(0,6);box.innerHTML=list.length?list.map(c=>`<div class="appt"><div><strong>${esc(c.client||"Unknown client")}</strong><small>${dt(c.apptDate,c.appt)} · ${esc(c.phone)}</small></div><span class="status ${/^yes$/i.test(c.reminder)?"yes":"no"}">${/^yes$/i.test(c.reminder)?"Reminder sent":"Reminder pending"}</span></div>`).join(""):`<div class="empty">No upcoming appointments found.</div>`}
-function renderTables(m){document.getElementById("reminderTable").innerHTML=tableRows(m.pending.slice(0,8),["Client","Appointment","Reminder"],c=>[esc(c.client),dt(c.apptDate,c.appt),badge(c.reminder)]);document.getElementById("appointmentsTable").innerHTML=tableRows(filteredCalls.filter(c=>c.booked).sort((a,b)=>(a.apptDate||0)-(b.apptDate||0)),["Client","Phone","Appointment","Outcome","Reminder"],c=>[esc(c.client),esc(c.phone),dt(c.apptDate,c.appt),esc(c.outcome),badge(c.reminder)]);document.getElementById("outcomesTable").innerHTML=summaryTable(m.outcomes);if(!m.pending.length)document.getElementById("reminderTable").innerHTML="<tr><td class='empty'>No pending reminders in the selected range.</td></tr>"}
-function renderLogTable(){let q=norm(document.getElementById("logSearch").value);let rows=filteredCalls.filter(c=>!q||norm(Object.values(c).join(" ")).includes(q)).sort((a,b)=>(b.tsDate||0)-(a.tsDate||0));document.getElementById("logTable").innerHTML=tableRows(rows.slice(0,80),["Time","Client","Phone","Outcome","Duration","Appt","Booked","Reminder"],c=>[dt(c.tsDate,c.ts),esc(c.client),esc(c.phone),esc(c.outcome),dur(c.duration),dt(c.apptDate,c.appt),c.booked?'<span class="status yes">Yes</span>':'<span class="status neutral">No</span>',badge(c.reminder)]);}
+function reminderBadge(c){
+  const one=isYes(c.oneHour), fifteen=isYes(c.fifteen);
+  if(one&&fifteen)return '<span class="status yes">Both sent</span>';
+  if(one&&!fifteen)return '<span class="status no">15m pending</span>';
+  if(!one&&fifteen)return '<span class="status no">1hr pending</span>';
+  return '<span class="status bad">Both pending</span>';
+}
+function renderUpcoming(m){
+  const box=document.getElementById("upcomingList");
+  const list=m.upcoming.slice(0,6);
+  box.innerHTML=list.length?list.map(c=>`<div class="appt"><div><strong>${esc(c.client||"Unknown client")}</strong><small>${dt(c.apptDate,c.appt)} · ${esc(c.phone)}</small></div>${reminderBadge(c)}</div>`).join(""):`<div class="empty">No upcoming appointments found.</div>`
+}
+function renderTables(m){
+  document.getElementById("reminderTable").innerHTML=tableRows(m.pending.slice(0,8),["Client","Appointment","1 Hour","15 Min"],c=>[esc(c.client),dt(c.apptDate,c.appt),badge(c.oneHour),badge(c.fifteen)]);
+  document.getElementById("appointmentsTable").innerHTML=tableRows(filteredCalls.filter(c=>c.booked).sort((a,b)=>(a.apptDate||0)-(b.apptDate||0)),["Client","Phone","Appointment","Outcome","1 Hour","15 Min"],c=>[esc(c.client),esc(c.phone),dt(c.apptDate,c.appt),esc(c.outcome),badge(c.oneHour),badge(c.fifteen)]);
+  document.getElementById("outcomesTable").innerHTML=summaryTable(m.outcomes);
+  if(!m.pending.length)document.getElementById("reminderTable").innerHTML="<tr><td class='empty'>No pending reminders in the selected range.</td></tr>"
+}
+function renderLogTable(){
+  let q=norm(document.getElementById("logSearch").value);
+  let rows=filteredCalls.filter(c=>!q||norm(Object.values(c).join(" ")).includes(q)).sort((a,b)=>(b.tsDate||0)-(a.tsDate||0));
+  document.getElementById("logTable").innerHTML=tableRows(rows.slice(0,80),["Time","Client","Phone","Outcome","Duration","Appt","Booked","1 Hour","15 Min"],c=>[dt(c.tsDate,c.ts),esc(c.client),esc(c.phone),esc(c.outcome),dur(c.duration),dt(c.apptDate,c.appt),c.booked?'<span class="status yes">Yes</span>':'<span class="status neutral">No</span>',badge(c.oneHour),badge(c.fifteen)]);
+}
 function tableRows(rows,heads,fn){if(!rows.length)return`<tr><td class="empty">No rows found.</td></tr>`;return`<thead><tr>${heads.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>`<tr>${fn(r).map(v=>`<td>${v}</td>`).join("")}</tr>`).join("")}</tbody>`}
 function summaryTable(items){if(!items.length)return`<tr><td class="empty">No outcome data found.</td></tr>`;let t=items.reduce((s,x)=>s+x.count,0);return`<thead><tr><th>Outcome</th><th class="num">Count</th><th class="num">%</th></tr></thead><tbody>${items.map((x,i)=>`<tr><td><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${col(x.name,i)};margin-right:8px"></span>${esc(x.name)}</td><td class="num">${x.count}</td><td class="num">${t?(x.count/t*100).toFixed(1):"0.0"}%</td></tr>`).join("")}</tbody>`}
 function badge(v){return /^yes$/i.test(v)?'<span class="status yes">Yes</span>':'<span class="status no">No</span>'}function esc(s){return String(s??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]))}
