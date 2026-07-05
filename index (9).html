@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Sarah Dashboard v6.1 | Concise Finance</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0e2340" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Sarah" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --navy:#0e2340; --navy-deep:#081729; --navy-mid:#13305a;
+  --orange:#f58220; --orange-soft:#ffb26b;
+  --bg:#f2f4f9; --card:#ffffff; --line:#e5eaf2; --line-soft:#eef2f8;
+  --text:#14233a; --muted:#64748b; --faint:#94a3b8;
+  --green:#16a05a; --green-bg:#e8f7ef;
+  --red:#d94f45; --red-bg:#fdecea;
+  --amber:#d99414; --amber-bg:#fdf3d9;
+  --blue:#2671c9; --blue-bg:#e9f1fc;
+  --purple:#7a5cc5;
+  --shadow-sm:0 1px 2px rgba(14,35,64,.05),0 2px 8px rgba(14,35,64,.05);
+  --shadow-md:0 4px 12px rgba(14,35,64,.07),0 12px 32px rgba(14,35,64,.08);
+  --radius:16px;
+  --display:'Space Grotesk','Inter',system-ui,sans-serif;
+  --body:'Inter',system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:14px;-webkit-font-smoothing:antialiased}
+svg{fill:currentColor;flex:none}
+button{font-family:var(--body)}
+
+/* ---------- layout ---------- */
+.app{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
+main{padding:26px 30px;min-width:0;max-width:1360px}
+
+/* ---------- sidebar ---------- */
+.side{background:linear-gradient(178deg,var(--navy) 0%,var(--navy-deep) 100%);color:#fff;padding:26px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{padding:0 10px 22px;border-bottom:1px solid rgba(255,255,255,.09)}
+.brand .big{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:2.5px;line-height:1.15}
+.brand .big span{color:var(--orange)}
+.brand .small{font-size:10px;font-weight:700;letter-spacing:4px;color:rgba(255,255,255,.45);margin-top:9px}
+.menu-label{font-size:10px;font-weight:800;letter-spacing:2.5px;color:rgba(255,255,255,.35);margin:22px 12px 8px}
+.nav button{width:100%;border:0;background:transparent;color:rgba(255,255,255,.62);display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:11px;font-weight:600;font-size:13.5px;cursor:pointer;text-align:left;position:relative;transition:background .18s,color .18s}
+.nav button svg{width:17px;height:17px;opacity:.8}
+.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav button.active{background:rgba(255,255,255,.1);color:#fff}
+.nav button.active::before{content:"";position:absolute;left:-4px;top:11px;bottom:11px;width:3px;border-radius:3px;background:var(--orange)}
+.sidefoot{margin-top:auto;padding:16px 12px 0;border-top:1px solid rgba(255,255,255,.09);font-size:11.5px;color:rgba(255,255,255,.5)}
+.sidefoot .cap{font-size:10px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.35)}
+.live{display:flex;align-items:center;gap:8px;margin-top:9px;color:#fff;font-weight:600;font-size:12.5px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(22,160,90,.25)}
+.tz{margin-top:10px}
+
+/* ---------- top bar ---------- */
+.top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:20px}
+.top h1{font-family:var(--display);font-size:24px;font-weight:700;margin:0;color:var(--navy);letter-spacing:-.2px}
+.sub{color:var(--muted);font-size:13px;margin-top:4px}
+.topright{text-align:right;color:var(--muted);font-size:12px;line-height:1.7}
+#clock{font-weight:600;color:var(--text)}
+.refresh{margin-top:8px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 14px;color:var(--navy);font-weight:700;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;box-shadow:var(--shadow-sm);transition:border-color .18s,transform .18s}
+.refresh svg{width:14px;height:14px;color:var(--orange)}
+.refresh:hover{border-color:#c9d4e4;transform:translateY(-1px)}
+
+/* ---------- command band (signature) ---------- */
+.band{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--navy) 0%,var(--navy-mid) 58%,var(--navy) 100%);border-radius:20px;color:#fff;display:grid;grid-template-columns:1.15fr auto 1fr auto .8fr;align-items:center;gap:26px;padding:24px 30px;margin-bottom:18px;box-shadow:0 14px 38px rgba(8,23,41,.28)}
+.band::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
+.band::after{content:"";position:absolute;right:-90px;top:-110px;width:340px;height:340px;border-radius:50%;background:radial-gradient(closest-side,rgba(245,130,32,.28),transparent 70%);pointer-events:none}
+.band>*{position:relative}
+.band h2{font-family:var(--display);font-weight:700;font-size:19px;margin:9px 0 5px;letter-spacing:-.2px}
+.band-label{font-size:10px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.5);text-transform:uppercase}
+.band-sub{font-size:12.5px;color:rgba(255,255,255,.62)}
+.band-div{width:1px;height:56px;background:rgba(255,255,255,.14)}
+.band .right{text-align:right}
+.countdown{font-family:var(--display);font-size:40px;font-weight:700;letter-spacing:-1px;line-height:1.05;font-variant-numeric:tabular-nums}
+.countdown::after{content:"";display:block;width:44px;height:3px;border-radius:3px;background:var(--orange);margin:7px 0 6px auto}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 12px;font-weight:700;font-size:11.5px;background:rgba(22,160,90,.16);color:#7fe0ac;border:1px solid rgba(22,160,90,.35)}
+.pulse{width:8px;height:8px;border-radius:50%;background:#2fd47f;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,212,127,.5)}70%{box-shadow:0 0 0 7px rgba(47,212,127,0)}100%{box-shadow:0 0 0 0 rgba(47,212,127,0)}}
+
+/* ---------- cards & kpis ---------- */
+.card,.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.kpi{padding:16px 18px;transition:transform .18s,box-shadow .18s}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.kpihead{display:flex;align-items:center;gap:8px}
+.kdot{width:8px;height:8px;border-radius:3px}
+.kpi .label{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800}
+.kpi .value{font-family:var(--display);font-size:32px;font-weight:700;color:var(--navy);margin-top:9px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
+.kpi .hint{font-size:11.5px;color:var(--faint);margin-top:5px}
+
+/* ---------- charts ---------- */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{padding:20px;margin-bottom:14px}
+.card h3{font-family:var(--display);margin:0;color:var(--navy);font-size:15.5px;font-weight:700;letter-spacing:-.1px}
+.card .cardsub{font-size:12px;color:var(--faint);margin:3px 0 14px}
+.chart{height:250px}
+
+/* ---------- tables ---------- */
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:13px;max-height:560px}
+table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
+th,td{padding:12px 14px;border-bottom:1px solid var(--line-soft);text-align:left;white-space:nowrap}
+th{background:#f8fafc;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;font-weight:800;position:sticky;top:0;z-index:1}
+tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover td{background:#f8fafc}
+td.num{font-variant-numeric:tabular-nums;color:var(--muted)}
+.client{display:inline-flex;align-items:center;gap:10px}
+.client b{font-weight:600;color:var(--text)}
+.av{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;letter-spacing:.3px;flex:none}
+.tag{display:inline-flex;align-items:center;padding:4.5px 9px;border-radius:999px;font-weight:700;font-size:11.5px}
+.tag.ok{background:var(--green-bg);color:var(--green)}
+.tag.wait{background:var(--amber-bg);color:#8d6106}
+.tag.bad{background:var(--red-bg);color:var(--red)}
+.tag.neutral{background:#eef2f7;color:#5b6b7f}
+.callbtn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--green);text-decoration:none;box-shadow:0 3px 10px rgba(22,160,90,.35);transition:transform .15s,background .15s}
+.callbtn svg{width:15px;height:15px;fill:#fff}
+.callbtn:hover{background:#0f8449;transform:scale(1.07)}
+.empty{color:var(--faint);padding:26px;text-align:center;font-size:13px}
+
+/* ---------- misc ---------- */
+.notice{display:none;background:var(--red-bg);color:#a33a33;border:1px solid #f2c2bc;border-radius:13px;padding:12px 14px;margin-bottom:14px;font-size:13px}
+.notice.show{display:block}
+.view{display:none}
+.view.active{display:block;animation:rise .3s ease}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+button:focus-visible,a:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+/* ---------- mobile ---------- */
+.mobiletabs{display:none;position:sticky;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:5;gap:6px}
+.mobiletabs button{flex:1;border:0;background:transparent;padding:8px 4px;border-radius:11px;color:var(--muted);font-weight:700;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.mobiletabs button svg{width:18px;height:18px}
+.mobiletabs button.active{background:var(--navy);color:#fff}
+@media(max-width:1080px){
+  .app{grid-template-columns:1fr}.side{display:none}
+  main{padding:18px 14px 92px}
+  .mobiletabs{display:flex}
+  .grid{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .top h1{font-size:21px}
+  .band{grid-template-columns:1fr;gap:16px;padding:20px}
+  .band-div{display:none}
+  .band .right{text-align:left}
+  .countdown{font-size:34px}
+  .countdown::after{margin:7px auto 6px 0}
+}
+@media(max-width:520px){
+  .kpis{grid-template-columns:1fr 1fr;gap:10px}
+  .kpi .value{font-size:26px}
+  .chart{height:215px}
+  .top{display:block}
+  .topright{text-align:left;margin-top:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="big">CONCISE<br><span>FINANCE</span></div><div class="small">AI OPERATIONS</div></div>
+    <div class="menu-label">MENU</div>
+    <div class="nav" id="nav">
+      <button class="active" data-view="overview"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>Overview</button>
+      <button data-view="appointments"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2H7zm-2 8h14v10H5V10z"/></svg>Appointments</button>
+      <button data-view="reminders"><svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 002.45-2h-4.9A2.5 2.5 0 0012 22zm6-6v-5a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2z"/></svg>Reminders</button>
+      <button data-view="calls"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24 11.36 11.36 0 003.57.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.36 11.36 0 00.57 3.57 1 1 0 01-.24 1.01l-2.21 2.21z"/></svg>Call log</button>
+    </div>
+    <div class="sidefoot">
+      <div class="cap">DATA SOURCE</div>
+      <div class="live"><span class="dot" id="dot"></span><span id="srcText">Google Sheets live</span></div>
+      <div class="tz">Times shown in Australia/Sydney</div>
+    </div>
+  </aside>
+  <main>
+    <div class="top">
+      <div><h1>Sarah AI Dashboard</h1><div class="sub">Live call, appointment and reminder tracking</div></div>
+      <div class="topright">
+        <div id="clock">—</div><div>Updated: <span id="updated">—</span></div>
+        <button class="refresh" onclick="loadData()"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-8 8s3.58 8 8 8c3.73 0 6.84-2.55 7.73-6h-2.08a5.99 5.99 0 01-5.65 4c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>Refresh</button>
+      </div>
+    </div>
+    <div class="notice" id="notice"></div>
+
+    <div class="band">
+      <div>
+        <span class="pill"><span class="pulse"></span>Sarah online</span>
+        <h2>AI appointment system</h2>
+        <div class="band-sub">Calls → bookings → reminders, fully automated</div>
+      </div>
+      <div class="band-div"></div>
+      <div>
+        <div class="band-label">Next appointment</div>
+        <h2 id="nextClient">—</h2>
+        <div class="band-sub" id="nextTime">No upcoming bookings</div>
+      </div>
+      <div class="band-div"></div>
+      <div class="right">
+        <div class="band-label">Starts in</div>
+        <div class="countdown" id="countdown">—</div>
+        <div class="band-sub"><span id="queueText">—</span> reminders</div>
+      </div>
+    </div>
+
+    <section class="view active" id="overview">
+      <div class="kpis">
+        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--blue)"></span><span class="label">Total calls</span></div><div class="value" id="totalCalls">0</div><div class="hint">All logged calls</div></div>
+        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--green)"></span><span class="label">Appointments</span></div><div class="value" id="bookedCalls">0</div><div class="hint">Booked = Yes</div></div>
+        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--orange)"></span><span class="label">Booking rate</span></div><div class="value" id="bookingRate">0%</div><div class="hint">Bookings ÷ total calls</div></div>
+        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--purple)"></span><span class="label">Avg duration</span></div><div class="value" id="avgDuration">0s</div><div class="hint">Across completed calls</div></div>
+      </div>
+      <div class="kpis">
+        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--green)"></span><span class="label">1 hour sent</span></div><div class="value" id="oneHourSent">0</div><div class="hint">SMS reminders delivered</div></div>
+        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--green)"></span><span class="label">15 min sent</span></div><div class="value" id="fifteenSent">0</div><div class="hint">SMS reminders delivered</div></div>
+        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--amber)"></span><span class="label">1 hour pending</span></div><div class="value" id="oneHourPending">0</div><div class="hint">Booked, not yet sent</div></div>
+        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--amber)"></span><span class="label">15 min pending</span></div><div class="value" id="fifteenPending">0</div><div class="hint">Booked, not yet sent</div></div>
+      </div>
+      <div class="grid">
+        <div class="card"><h3>Call outcomes</h3><div class="cardsub">How every call ended</div><div class="chart"><canvas id="outcomesChart"></canvas></div></div>
+        <div class="card"><h3>Daily activity</h3><div class="cardsub">Calls handled per day</div><div class="chart"><canvas id="dailyChart"></canvas></div></div>
+        <div class="card"><h3>Booking split</h3><div class="cardsub">Booked vs not booked</div><div class="chart"><canvas id="bookingChart"></canvas></div></div>
+        <div class="card"><h3>Reminder progress</h3><div class="cardsub">Sent vs pending, both tiers</div><div class="chart"><canvas id="reminderChart"></canvas></div></div>
+      </div>
+    </section>
+
+    <section class="view" id="appointments"><div class="card"><h3>Upcoming appointments</h3><div class="cardsub">Tap the green button to call a client</div><div class="tablewrap"><table><thead><tr><th>When</th><th>Client</th><th>Phone</th><th>Call</th><th>1 Hour</th><th>15 Min</th></tr></thead><tbody id="apptRows"></tbody></table></div></div></section>
+    <section class="view" id="reminders"><div class="card"><h3>Reminder status</h3><div class="cardsub">Every booked client and where their reminders are up to</div><div class="tablewrap"><table><thead><tr><th>Client</th><th>Phone</th><th>Call</th><th>Appointment</th><th>1 Hour Reminder</th><th>15 Minute Reminder</th><th>Status</th></tr></thead><tbody id="remRows"></tbody></table></div></div></section>
+    <section class="view" id="calls"><div class="card"><h3>Full call log</h3><div class="cardsub">Every call Sarah has handled, newest first</div><div class="tablewrap"><table><thead><tr><th>Call Time</th><th>Client</th><th>Phone</th><th>Outcome</th><th>Duration</th><th>Appointment</th><th>Booked</th><th>1 Hour</th><th>15 Min</th></tr></thead><tbody id="callRows"></tbody></table></div></div></section>
+  </main>
+</div>
+<div class="mobiletabs" id="mob">
+  <button class="active" data-view="overview"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>Overview</button>
+  <button data-view="appointments"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2H7zm-2 8h14v10H5V10z"/></svg>Appts</button>
+  <button data-view="reminders"><svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 002.45-2h-4.9A2.5 2.5 0 0012 22zm6-6v-5a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2z"/></svg>Reminders</button>
+  <button data-view="calls"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24 11.36 11.36 0 003.57.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.36 11.36 0 00.57 3.57 1 1 0 01-.24 1.01l-2.21 2.21z"/></svg>Calls</button>
+</div>
+<script>
+const SPREADSHEET_ID="12Bt0PgU_D60Kox9OBESx_kZcDUd4cT3NQcBnKnTB8Y4";
+const SHEET_NAME="Call Log";
+let charts={}, allRows=[], lastLoaded=null;
+const AEST='Australia/Sydney';
+if(window.Chart){Chart.defaults.font.family="'Inter',system-ui,sans-serif";Chart.defaults.font.size=12;Chart.defaults.color='#64748b'}
+const centerText={id:'centerText',afterDraw(c){const total=(c.data.datasets[0]&&c.data.datasets[0].data||[]).reduce((a,b)=>a+(Number(b)||0),0);const meta=c.getDatasetMeta(0).data[0];if(!meta)return;const ctx=c.ctx;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font="700 26px 'Space Grotesk','Inter',sans-serif";ctx.fillStyle='#0e2340';ctx.fillText(total,meta.x,meta.y-8);ctx.font="700 9px 'Inter',sans-serif";ctx.fillStyle='#94a3b8';ctx.fillText('TOTAL CALLS',meta.x,meta.y+13);ctx.restore()}};
+function norm(s){return String(s??'').trim().toLowerCase()}
+function yes(v){return ['yes','sent','true','y'].includes(norm(v))}
+function parseDate(v){ if(v===null||v===undefined||v==='')return null; if(v instanceof Date)return v; let s=String(v).trim();
+ let g=s.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)$/); if(g){return new Date(Date.UTC(+g[1],+g[2],+g[3],(+(g[4]||0))-10,+(g[5]||0),+(g[6]||0)))}
+ if(/^\d{5}(\.\d+)?$/.test(s)){const n=parseFloat(s); if(n>25569&&n<80000){return new Date(Math.round((n-25569)*86400000)-36000000)}}
+ let vb=s.match(/(\d{1,2})(?:st|nd|rd|th)?\s+of\s+([A-Za-z]+)\s+(\d{4})(?:\s+at\s+(\d{1,2})[:.](\d{2})\s*([AP]\.?M\.?)?)?/i);
+ if(vb){const months={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};const mo=months[vb[2].toLowerCase()];if(mo!==undefined){let h=vb[4]?+vb[4]:9;const min=vb[5]?+vb[5]:0;const ap=(vb[6]||'').replace(/\./g,'').toUpperCase();if(ap==='PM'&&h<12)h+=12;if(ap==='AM'&&h===12)h=0;return new Date(`${vb[3]}-${String(mo+1).padStart(2,'0')}-${String(vb[1]).padStart(2,'0')}T${String(h).padStart(2,'0')}:${String(min).padStart(2,'0')}:00+10:00`)}}
+ let m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\sT]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AP]M)?)?/i); if(m){let h=m[4]?+m[4]:0;const ap=(m[7]||'').toUpperCase();if(ap==='PM'&&h<12)h+=12;if(ap==='AM'&&h===12)h=0;return new Date(`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}T${String(h).padStart(2,'0')}:${m[5]||'00'}:${m[6]||'00'}+10:00`)}
+ let d=new Date(s); if(!isNaN(d))return d;
+ return null; }
+function fmt(d, opts={}){ if(!d)return '—'; return d.toLocaleString('en-AU',{timeZone:AEST,weekday:'short',day:'2-digit',month:'short',hour:'numeric',minute:'2-digit',hour12:true,...opts}) }
+function minutesUntil(d){return d?Math.round((d-new Date())/60000):null}
+function cell(row,i){return row.c&&row.c[i]?row.c[i].v:''}
+function loadData(){const cb='cb'+Date.now(); window[cb]=json=>{try{parse(json); render(); ok(true); lastLoaded=Date.now();}catch(e){err(e.message); ok(false)} finally{delete window[cb]; document.getElementById(cb)?.remove();}}; const s=document.createElement('script'); s.id=cb; s.src=`https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SHEET_NAME)}&tqx=responseHandler:${cb}&_=${Date.now()}`; s.onerror=()=>{err('Could not load Google Sheet. Check sharing and internet connection.'); ok(false)}; document.body.appendChild(s)}
+function parse(json){const t=json.table;const rows=t.rows||[];const labels=(t.cols||[]).map(c=>norm(c&&c.label));const hasLabels=labels.some(l=>l);let headers,dataRows;if(hasLabels){headers=labels;dataRows=rows}else{if(rows.length<2){allRows=[];return}headers=rows[0].c.map(c=>norm(c&&c.v));dataRows=rows.slice(1)} const idx=name=>headers.findIndex(h=>h===norm(name)); const I={call:idx('Call Time Stamp'),client:idx('Example Client'),phone:idx('Phone'),outcome:idx('Outcome'),duration:idx('Duration (Sec)'),appt:idx('Appointment Time'),booked:idx('Booked'),callid:idx('Call ID'),one:idx('One Hour Reminder'),fifteen:idx('15 Minute Reminder')}; allRows=dataRows.map(r=>({callTime:cell(r,I.call),client:cell(r,I.client),phone:cell(r,I.phone),outcome:cell(r,I.outcome)||'No outcome',duration:Number(cell(r,I.duration)||0),apptRaw:cell(r,I.appt),appt:parseDate(cell(r,I.appt)),booked:cell(r,I.booked),callid:cell(r,I.callid),one:cell(r,I.one),fifteen:cell(r,I.fifteen)})).filter(r=>r.callTime||r.client||r.phone||r.outcome||r.apptRaw)}
+function render(){const booked=allRows.filter(r=>yes(r.booked)); const total=allRows.length; const rate=total?Math.min(100,(booked.length/total*100)).toFixed(1):'0.0'; const avg=allRows.length?Math.round(allRows.reduce((s,r)=>s+(r.duration||0),0)/allRows.length):0; const oneSent=booked.filter(r=>yes(r.one)).length; const fifSent=booked.filter(r=>yes(r.fifteen)).length; const onePend=booked.filter(r=>!yes(r.one)).length; const fifPend=booked.filter(r=>!yes(r.fifteen)).length; set('totalCalls',total);set('bookedCalls',booked.length);set('bookingRate',rate+'%');set('avgDuration',avg+'s');set('oneHourSent',oneSent);set('fifteenSent',fifSent);set('oneHourPending',onePend);set('fifteenPending',fifPend);set('queueText',`${onePend+fifPend} pending`);
+ const future=booked.filter(r=>r.appt&&r.appt>new Date()).sort((a,b)=>a.appt-b.appt); if(future[0]){set('nextClient',future[0].client||'Booked client');set('nextTime',fmt(future[0].appt)); const mu=minutesUntil(future[0].appt); set('countdown',mu<=0?'Now':mu+'m')} else {set('nextClient','—');set('nextTime','No upcoming bookings');set('countdown','—')}
+ makeOutcomeChart(); makeDailyChart(); makeBookingChart(booked.length,total); makeReminderChart(oneSent,onePend,fifSent,fifPend); renderTables(booked,future); document.getElementById('updated').textContent='just now'}
+function set(id,v){document.getElementById(id).textContent=v}
+function tag(v,type){return `<span class="tag ${type}">${v}</span>`}
+function remTag(v){return yes(v)?tag('Sent','ok'):tag('Pending','wait')}
+function telHref(p){let s=String(p||'').replace(/[^\d+]/g,''); if(!s)return ''; if(s.startsWith('+'))return 'tel:'+s; if(s.startsWith('61'))return 'tel:+'+s; if(s.startsWith('0'))return 'tel:+61'+s.slice(1); if(s.length===9&&s.startsWith('4'))return 'tel:+61'+s; return 'tel:'+s}
+function callBtn(p){const h=telHref(p); return h?`<a class="callbtn" href="${h}" title="Call ${p}"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24 11.36 11.36 0 003.57.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.36 11.36 0 00.57 3.57 1 1 0 01-.24 1.01l-2.21 2.21z"/></svg></a>`:tag('—','neutral')}
+function av(name){const n=String(name||'').trim();const init=n?n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase():'–';const hues=[214,26,152,262,190,330];let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%997;const hue=n?hues[h%hues.length]:215;return `<span class="av" style="background:hsl(${hue} 60% 92%);color:hsl(${hue} 55% 34%)">${init}</span>`}
+function renderTables(booked,future){document.getElementById('apptRows').innerHTML=future.length?future.map(r=>`<tr><td>${fmt(r.appt)}</td><td><span class="client">${av(r.client)}<b>${r.client||'—'}</b></span></td><td class="num">${r.phone||'—'}</td><td>${callBtn(r.phone)}</td><td>${remTag(r.one)}</td><td>${remTag(r.fifteen)}</td></tr>`).join(''):`<tr><td colspan="6" class="empty">No upcoming appointments yet. New bookings from Sarah appear here automatically.</td></tr>`; document.getElementById('remRows').innerHTML=booked.length?booked.sort((a,b)=>(a.appt||0)-(b.appt||0)).map(r=>{const done=yes(r.one)&&yes(r.fifteen);return `<tr><td><span class="client">${av(r.client)}<b>${r.client||'—'}</b></span></td><td class="num">${r.phone||'—'}</td><td>${callBtn(r.phone)}</td><td>${fmt(r.appt)}</td><td>${remTag(r.one)}</td><td>${remTag(r.fifteen)}</td><td>${done?tag('Complete','ok'):tag('Action needed','wait')}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">No booked appointments logged yet.</td></tr>`; document.getElementById('callRows').innerHTML=allRows.length?allRows.slice().reverse().map(r=>`<tr><td>${r.callTime||'—'}</td><td><span class="client">${av(r.client)}<b>${r.client||'—'}</b></span></td><td class="num">${r.phone||'—'}</td><td>${tag(r.outcome||'—',yes(r.booked)?'ok':'neutral')}</td><td class="num">${r.duration||0}s</td><td>${fmt(r.appt)}</td><td>${yes(r.booked)?tag('Yes','ok'):tag('No','neutral')}</td><td>${r.one?remTag(r.one):tag('—','neutral')}</td><td>${r.fifteen?remTag(r.fifteen):tag('—','neutral')}</td></tr>`).join(''):`<tr><td colspan="9" class="empty">No call rows found.</td></tr>`}
+function makeOutcomeChart(){const counts={}; allRows.forEach(r=>counts[r.outcome||'No outcome']=(counts[r.outcome||'No outcome']||0)+1); chart('outcomesChart','doughnut',Object.keys(counts),Object.values(counts),['#16a05a','#2671c9','#e6a817','#7a5cc5','#d94f45','#8a99ab'])}
+function makeDailyChart(){const counts={}; allRows.forEach(r=>{const d=parseDate(r.callTime); const k=d?d.toLocaleDateString('en-AU',{timeZone:AEST,day:'2-digit',month:'short'}):'Unknown'; counts[k]=(counts[k]||0)+1}); chart('dailyChart','bar',Object.keys(counts),Object.values(counts),['#2671c9'])}
+function makeBookingChart(bookedCount,total){const notBooked=Math.max(0,total-bookedCount); chart('bookingChart','pie',['Booked','Not Booked'],[bookedCount,notBooked],['#16a05a','#c3ccd8'])}
+function makeReminderChart(oneSent,onePend,fifSent,fifPend){chart('reminderChart','pie',['1 Hr Sent','1 Hr Pending','15 Min Sent','15 Min Pending'],[oneSent,onePend,fifSent,fifPend],['#16a05a','#e6a817','#2671c9','#d94f45'])}
+function chart(id,type,labels,data,colors){const el=document.getElementById(id); if(!el)return; if(charts[id])charts[id].destroy(); const pie=type!=='bar'; charts[id]=new Chart(el,{type,data:{labels,datasets:[{data,backgroundColor:pie?colors:'#2671c9',hoverBackgroundColor:pie?colors:'#1e5eab',borderWidth:pie?3:0,borderColor:'#fff',borderRadius:pie?8:9,spacing:pie?2:0,hoverOffset:pie?6:0,maxBarThickness:40}]},options:{maintainAspectRatio:false,plugins:{legend:{display:pie,position:'right',labels:{usePointStyle:true,boxWidth:8,padding:14,font:{weight:600}}},tooltip:{backgroundColor:'#0e2340',padding:12,cornerRadius:10,titleFont:{weight:700},displayColors:false,callbacks:pie?{label:c=>{const t=c.dataset.data.reduce((a,b)=>a+b,0)||1;return ` ${c.label}: ${c.parsed} (${(c.parsed/t*100).toFixed(1)}%)`}}:{}}},scales:type==='bar'?{y:{beginAtZero:true,ticks:{precision:0},grid:{color:'#eef2f7'},border:{display:false}},x:{grid:{display:false},border:{display:false}}}:undefined,cutout:type==='doughnut'?'70%':undefined},plugins:type==='doughnut'?[centerText]:[]})}
+function ok(good){document.getElementById('dot').style.background=good?'var(--green)':'var(--red)';document.getElementById('srcText').textContent=good?'Google Sheets live':'Connection issue'}
+function err(m){const n=document.getElementById('notice');n.textContent=m;n.classList.add('show')}
+function switchView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v))}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view));setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleString('en-AU',{timeZone:AEST,weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}); if(lastLoaded){const m=Math.floor((Date.now()-lastLoaded)/60000);document.getElementById('updated').textContent=m?' '+m+'m ago':'just now'}},1000);setInterval(loadData,30000); if('serviceWorker' in navigator){navigator.serviceWorker.register('service-worker.js').catch(()=>{})} loadData();
+</script>
+</body>
+</html>
