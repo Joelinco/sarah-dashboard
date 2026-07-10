@@ -415,7 +415,7 @@ function secsToMin(s){ if(!s) return '—'; const m=Math.floor(s/60), r=Math.rou
 /* ================= DATA LOAD (Apps Script JSONP) ================= */
 function loadSheet(){
   const cb = 'gv_' + Date.now();
-  const timer = setTimeout(()=>{ if(!rows.length) enterDemo(); }, 6000);
+  const timer = setTimeout(()=>{ if(!rows.length) enterDemo(); }, 15000);
   window[cb] = resp => {
     clearTimeout(timer);
     try{
