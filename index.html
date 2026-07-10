@@ -1,287 +1,724 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>Sarah Dashboard v6.1 | Concise Finance</title>
-<link rel="manifest" href="manifest.json" />
-<meta name="theme-color" content="#0e2340" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-title" content="Sarah" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<link rel="apple-touch-icon" href="icon-192.png" />
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sarah — AI Calling Performance | Concise Finance</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
 <style>
 :root{
-  --navy:#0e2340; --navy-deep:#081729; --navy-mid:#13305a;
-  --orange:#f58220; --orange-soft:#ffb26b;
-  --bg:#f2f4f9; --card:#ffffff; --line:#e5eaf2; --line-soft:#eef2f8;
-  --text:#14233a; --muted:#64748b; --faint:#94a3b8;
-  --green:#16a05a; --green-bg:#e8f7ef;
-  --red:#d94f45; --red-bg:#fdecea;
-  --amber:#d99414; --amber-bg:#fdf3d9;
-  --blue:#2671c9; --blue-bg:#e9f1fc;
-  --purple:#7a5cc5;
-  --shadow-sm:0 1px 2px rgba(14,35,64,.05),0 2px 8px rgba(14,35,64,.05);
-  --shadow-md:0 4px 12px rgba(14,35,64,.07),0 12px 32px rgba(14,35,64,.08);
-  --radius:16px;
-  --display:'Space Grotesk','Inter',system-ui,sans-serif;
-  --body:'Inter',system-ui,-apple-system,sans-serif;
+  --navy:#0A1628; --panel:#101E34; --panel-2:#0D1A2E;
+  --ink:#E9EEF7; --muted:#7E8FB2; --faint:rgba(126,143,178,.16);
+  --orange:#FF7A1A; --orange-soft:rgba(255,122,26,.12);
+  --green:#2FD08C; --green-soft:rgba(47,208,140,.12);
+  --red:#FF5A6E; --amber:#FFC24B;
+  --radius:14px;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:var(--body);font-size:14px;-webkit-font-smoothing:antialiased}
-svg{fill:currentColor;flex:none}
-button{font-family:var(--body)}
-
-/* ---------- layout ---------- */
-.app{display:grid;grid-template-columns:256px 1fr;min-height:100vh}
-main{padding:26px 30px;min-width:0;max-width:1360px}
-
-/* ---------- sidebar ---------- */
-.side{background:linear-gradient(178deg,var(--navy) 0%,var(--navy-deep) 100%);color:#fff;padding:26px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
-.brand{padding:0 10px 22px;border-bottom:1px solid rgba(255,255,255,.09)}
-.brand .big{font-family:var(--display);font-weight:700;font-size:19px;letter-spacing:2.5px;line-height:1.15}
-.brand .big span{color:var(--orange)}
-.brand .small{font-size:10px;font-weight:700;letter-spacing:4px;color:rgba(255,255,255,.45);margin-top:9px}
-.menu-label{font-size:10px;font-weight:800;letter-spacing:2.5px;color:rgba(255,255,255,.35);margin:22px 12px 8px}
-.nav button{width:100%;border:0;background:transparent;color:rgba(255,255,255,.62);display:flex;gap:12px;align-items:center;padding:11px 12px;border-radius:11px;font-weight:600;font-size:13.5px;cursor:pointer;text-align:left;position:relative;transition:background .18s,color .18s}
-.nav button svg{width:17px;height:17px;opacity:.8}
-.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
-.nav button.active{background:rgba(255,255,255,.1);color:#fff}
-.nav button.active::before{content:"";position:absolute;left:-4px;top:11px;bottom:11px;width:3px;border-radius:3px;background:var(--orange)}
-.sidefoot{margin-top:auto;padding:16px 12px 0;border-top:1px solid rgba(255,255,255,.09);font-size:11.5px;color:rgba(255,255,255,.5)}
-.sidefoot .cap{font-size:10px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.35)}
-.live{display:flex;align-items:center;gap:8px;margin-top:9px;color:#fff;font-weight:600;font-size:12.5px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(22,160,90,.25)}
-.tz{margin-top:10px}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--navy); color:var(--ink);
+  font-family:'Space Grotesk',system-ui,sans-serif;
+  font-size:15px; line-height:1.5;
+  background-image:radial-gradient(1200px 500px at 80% -10%, rgba(255,122,26,.06), transparent 60%);
+  min-height:100vh;
+}
+.mono{font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums}
+a{color:var(--orange)}
+button{font-family:inherit}
 
 /* ---------- top bar ---------- */
-.top{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:20px}
-.top h1{font-family:var(--display);font-size:24px;font-weight:700;margin:0;color:var(--navy);letter-spacing:-.2px}
-.sub{color:var(--muted);font-size:13px;margin-top:4px}
-.topright{text-align:right;color:var(--muted);font-size:12px;line-height:1.7}
-#clock{font-weight:600;color:var(--text)}
-.refresh{margin-top:8px;border:1px solid var(--line);background:#fff;border-radius:11px;padding:8px 14px;color:var(--navy);font-weight:700;font-size:12.5px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;box-shadow:var(--shadow-sm);transition:border-color .18s,transform .18s}
-.refresh svg{width:14px;height:14px;color:var(--orange)}
-.refresh:hover{border-color:#c9d4e4;transform:translateY(-1px)}
+.topbar{
+  display:flex; align-items:center; gap:20px; flex-wrap:wrap;
+  padding:18px 28px; border-bottom:1px solid var(--faint);
+  position:sticky; top:0; background:rgba(10,22,40,.92); backdrop-filter:blur(8px); z-index:50;
+}
+.brand{display:flex; align-items:center; gap:12px}
+.brand-dot{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--orange),#FF9C4D);display:grid;place-items:center;font-weight:700;color:#14100A;font-size:18px}
+.brand h1{font-size:18px;font-weight:600;letter-spacing:.2px}
+.brand small{display:block;color:var(--muted);font-size:11.5px;font-weight:400;letter-spacing:.6px;text-transform:uppercase}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.live-pill{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);border:1px solid var(--faint);border-radius:999px;padding:6px 14px}
+.live-pill .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(47,208,140,.5);animation:pulse 2.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,208,140,.45)}70%{box-shadow:0 0 0 9px rgba(47,208,140,0)}100%{box-shadow:0 0 0 0 rgba(47,208,140,0)}}
+.range{display:flex;border:1px solid var(--faint);border-radius:10px;overflow:hidden}
+.range button{background:transparent;border:0;color:var(--muted);padding:7px 14px;font-size:12.5px;cursor:pointer;font-weight:500}
+.range button.active{background:var(--orange);color:#14100A;font-weight:600}
+.demo-badge{font-size:11px;letter-spacing:.8px;text-transform:uppercase;color:var(--amber);border:1px dashed rgba(255,194,75,.5);padding:5px 12px;border-radius:999px;display:none}
 
-/* ---------- command band (signature) ---------- */
-.band{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--navy) 0%,var(--navy-mid) 58%,var(--navy) 100%);border-radius:20px;color:#fff;display:grid;grid-template-columns:1.15fr auto 1fr auto .8fr;align-items:center;gap:26px;padding:24px 30px;margin-bottom:18px;box-shadow:0 14px 38px rgba(8,23,41,.28)}
-.band::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1px);background-size:22px 22px;pointer-events:none}
-.band::after{content:"";position:absolute;right:-90px;top:-110px;width:340px;height:340px;border-radius:50%;background:radial-gradient(closest-side,rgba(245,130,32,.28),transparent 70%);pointer-events:none}
-.band>*{position:relative}
-.band h2{font-family:var(--display);font-weight:700;font-size:19px;margin:9px 0 5px;letter-spacing:-.2px}
-.band-label{font-size:10px;font-weight:800;letter-spacing:2px;color:rgba(255,255,255,.5);text-transform:uppercase}
-.band-sub{font-size:12.5px;color:rgba(255,255,255,.62)}
-.band-div{width:1px;height:56px;background:rgba(255,255,255,.14)}
-.band .right{text-align:right}
-.countdown{font-family:var(--display);font-size:40px;font-weight:700;letter-spacing:-1px;line-height:1.05;font-variant-numeric:tabular-nums}
-.countdown::after{content:"";display:block;width:44px;height:3px;border-radius:3px;background:var(--orange);margin:7px 0 6px auto}
-.pill{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 12px;font-weight:700;font-size:11.5px;background:rgba(22,160,90,.16);color:#7fe0ac;border:1px solid rgba(22,160,90,.35)}
-.pulse{width:8px;height:8px;border-radius:50%;background:#2fd47f;animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(47,212,127,.5)}70%{box-shadow:0 0 0 7px rgba(47,212,127,0)}100%{box-shadow:0 0 0 0 rgba(47,212,127,0)}}
+/* ---------- layout ---------- */
+.wrap{max-width:1280px;margin:0 auto;padding:26px 28px 80px}
+.section-label{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--muted);margin:34px 0 14px;display:flex;align-items:center;gap:10px}
+.section-label::after{content:"";flex:1;height:1px;background:var(--faint)}
 
-/* ---------- cards & kpis ---------- */
-.card,.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
-.kpi{padding:16px 18px;transition:transform .18s,box-shadow .18s}
-.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
-.kpihead{display:flex;align-items:center;gap:8px}
-.kdot{width:8px;height:8px;border-radius:3px}
-.kpi .label{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:800}
-.kpi .value{font-family:var(--display);font-size:32px;font-weight:700;color:var(--navy);margin-top:9px;letter-spacing:-.5px;font-variant-numeric:tabular-nums}
-.kpi .hint{font-size:11.5px;color:var(--faint);margin-top:5px}
+/* ---------- ROI hero ---------- */
+.roi{
+  border:1px solid var(--faint); border-radius:var(--radius);
+  background:linear-gradient(180deg,var(--panel),var(--panel-2));
+  padding:28px; margin-top:22px; position:relative; overflow:hidden;
+}
+.roi::before{content:"";position:absolute;inset:0;background:radial-gradient(600px 220px at 12% 0%,rgba(255,122,26,.10),transparent 70%);pointer-events:none}
+.roi-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.roi-head h2{font-size:15px;font-weight:600;letter-spacing:.3px}
+.roi-head p{color:var(--muted);font-size:13px;max-width:560px}
+.roi-equation{
+  display:grid; grid-template-columns:1fr auto 1fr auto 1.2fr; gap:14px; align-items:stretch;
+  margin-top:22px;
+}
+.roi-cell{border:1px solid var(--faint);border-radius:12px;padding:18px 20px;background:rgba(10,22,40,.45)}
+.roi-cell .lbl{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.roi-cell .big{font-size:32px;font-weight:600;line-height:1.1}
+.roi-cell .sub{font-size:12.5px;color:var(--muted);margin-top:6px}
+.roi-op{display:grid;place-items:center;font-size:26px;color:var(--muted);font-weight:300}
+.roi-result{border-color:rgba(47,208,140,.35);background:var(--green-soft)}
+.roi-result .big{color:var(--green);font-size:40px}
+.roi-cost .big{color:var(--ink)}
+.roi-value .big{color:var(--orange)}
+.assumptions{display:flex;gap:22px;flex-wrap:wrap;margin-top:20px;padding-top:18px;border-top:1px solid var(--faint)}
+.assump{display:flex;flex-direction:column;gap:5px}
+.assump label{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--muted)}
+.assump .field{display:flex;align-items:center;gap:6px;border:1px solid var(--faint);border-radius:9px;padding:7px 11px;background:rgba(10,22,40,.5)}
+.assump input{background:transparent;border:0;color:var(--ink);width:86px;font-size:14.5px;outline:none}
+.assump .unit{color:var(--muted);font-size:12.5px}
+.assump-note{align-self:flex-end;color:var(--muted);font-size:12px;max-width:300px;margin-left:auto}
 
-/* ---------- charts ---------- */
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.card{padding:20px;margin-bottom:14px}
-.card h3{font-family:var(--display);margin:0;color:var(--navy);font-size:15.5px;font-weight:700;letter-spacing:-.1px}
-.card .cardsub{font-size:12px;color:var(--faint);margin:3px 0 14px}
-.chart{height:250px}
+/* ---------- KPI band ---------- */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:14px}
+.kpi{border:1px solid var(--faint);border-radius:12px;background:var(--panel);padding:16px 18px}
+.kpi .lbl{font-size:11px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted)}
+.kpi .val{font-size:27px;font-weight:600;margin-top:6px}
+.kpi .delta{font-size:12px;margin-top:4px;color:var(--muted)}
+.kpi .delta.up{color:var(--green)} .kpi .delta.warn{color:var(--amber)}
 
-/* ---------- tables ---------- */
-.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:13px;max-height:560px}
-table{width:100%;border-collapse:collapse;font-size:13px;min-width:760px}
-th,td{padding:12px 14px;border-bottom:1px solid var(--line-soft);text-align:left;white-space:nowrap}
-th{background:#f8fafc;color:var(--muted);font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;font-weight:800;position:sticky;top:0;z-index:1}
+/* ===== performance strip ===== */
+.perf-strip{display:grid;grid-template-columns:1.2fr .9fr 1.2fr;gap:14px;margin-top:14px}
+.perf-cell{border:1px solid var(--faint);border-radius:var(--radius);background:linear-gradient(180deg,var(--panel),var(--panel-2));padding:24px;position:relative;transition:border-color .25s ease, transform .25s ease}
+.perf-cell:hover{border-color:rgba(255,122,26,.35)}
+.gauge-cell{display:grid;grid-template-columns:150px 1fr;gap:20px;align-items:center}
+.donut{width:150px;height:150px;grid-row:1}
+.donut circle{fill:none;stroke-width:14;stroke-linecap:butt;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}
+.donut .track{stroke:rgba(126,143,178,.12)}
+.donut-center{position:absolute;left:24px;width:150px;top:50%;transform:translateY(-50%);text-align:center;pointer-events:none}
+.dc-num{font-size:30px;font-weight:600;color:var(--green);text-shadow:0 0 24px rgba(47,208,140,.35)}
+.dc-lbl{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-top:2px}
+.donut-legend{display:flex;flex-direction:column;gap:9px}
+.donut-legend .li{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--muted)}
+.donut-legend .li b{color:var(--ink);font-weight:600;margin-left:auto}
+.donut-legend .sw{width:9px;height:9px;border-radius:3px;flex:none}
+.ring-cell{display:grid;place-items:center}
+.ring{width:132px;height:132px}
+.ring circle{fill:none;stroke-width:10;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dasharray 1.1s cubic-bezier(.2,.8,.2,1)}
+.ring .track{stroke:rgba(126,143,178,.12)}
+.ring .arc{stroke:url(#ringGrad);filter:drop-shadow(0 0 8px rgba(255,122,26,.45))}
+.ring-center{position:absolute;text-align:center;pointer-events:none;width:88px}
+.rc-num{font-size:25px;font-weight:600;color:var(--orange)}
+.rc-lbl{font-size:8.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-top:3px;line-height:1.5}
+.stat-stack{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.stat-row{display:flex;align-items:center;gap:14px;padding:10px 12px;border-radius:11px;transition:background .2s ease}
+.stat-row:hover{background:rgba(255,122,26,.05)}
+.stat-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;flex:none}
+.stat-ic svg{width:18px;height:18px}
+.stat-row .st-lbl{font-size:12px;color:var(--muted);letter-spacing:.3px}
+.stat-row .st-val{font-size:20px;font-weight:600;margin-left:auto}
+@media(max-width:1020px){.perf-strip{grid-template-columns:1fr}.gauge-cell{justify-items:center}.donut-center{position:absolute;left:50%;transform:translate(-50%,-50%);top:99px}}
+
+/* upcoming appointments */
+.appt-list{display:flex;flex-direction:column;gap:10px}
+.appt-wrap{border:1px solid var(--faint);border-radius:12px;background:rgba(10,22,40,.35);overflow:hidden;transition:border-color .2s ease}
+.appt-wrap.has-sum:hover{border-color:rgba(255,122,26,.35)}
+.appt-row{display:grid;grid-template-columns:1fr auto auto;gap:14px;align-items:center;padding:13px 16px}
+.appt-row .who{font-weight:600;font-size:14.5px}
+.appt-row .who small{display:block;color:var(--muted);font-weight:400;font-size:12px;margin-top:2px}
+.reason-btn{margin-top:9px;display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,122,26,.4);
+  background:var(--orange-soft);color:var(--orange);font-size:11.5px;font-weight:600;letter-spacing:.4px;
+  padding:5px 12px;border-radius:999px;cursor:pointer;transition:background .2s ease}
+.reason-btn:hover{background:rgba(255,122,26,.22)}
+.chev{display:inline-block;color:inherit;font-size:10px;transition:transform .25s ease}
+.appt-wrap.open .chev{transform:rotate(180deg)}
+.appt-sum{max-height:0;overflow:hidden;transition:max-height .35s ease, padding .35s ease;padding:0 16px;
+  font-size:13.5px;line-height:1.6;color:var(--ink);border-top:1px solid transparent}
+.appt-wrap.open .appt-sum{max-height:220px;padding:14px 16px 16px;border-top-color:var(--faint)}
+.sum-lbl{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--orange);margin-bottom:6px}
+.appt-when{text-align:right}
+.appt-when .day{font-size:13.5px;font-weight:600}
+.appt-when .time{font-size:12px;color:var(--muted)}
+.appt-when.today .day{color:var(--orange)}
+.call-btn{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;text-decoration:none;
+  background:linear-gradient(135deg,var(--green),#25B577);box-shadow:0 4px 14px rgba(47,208,140,.25);
+  transition:transform .15s ease}
+.call-btn:hover{transform:scale(1.07)}
+.call-btn svg{width:20px;height:20px;fill:#07130D}
+
+/* projection */
+.proj-list{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.proj-row{display:flex;justify-content:space-between;align-items:baseline;border:1px solid var(--faint);border-radius:10px;padding:14px 16px}
+.proj-row .lbl{font-size:12.5px;color:var(--muted)}
+.proj-row .big{font-size:24px;font-weight:600}
+.proj-row.accent{border-color:rgba(255,122,26,.4);background:var(--orange-soft)}
+.proj-row.accent .big{color:var(--orange);font-size:28px}
+.proj-note{margin-top:12px;font-size:11.5px;color:var(--muted)}
+
+/* client intelligence cards */
+.intel-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.intel-card{border:1px solid var(--faint);border-radius:12px;background:var(--panel);padding:18px 20px;position:relative}
+.intel-card::before{content:'\201C';position:absolute;top:6px;right:16px;font-size:44px;color:rgba(255,122,26,.18);font-family:'Space Grotesk'}
+.intel-card .txt{font-size:13.5px;line-height:1.55;color:var(--ink)}
+.intel-card .meta{margin-top:12px;font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.intel-card .meta b{color:var(--orange);font-weight:600}
+@media(max-width:1020px){.intel-grid{grid-template-columns:1fr}}
+
+/* ---------- grid panels ---------- */
+.grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+.panel{border:1px solid var(--faint);border-radius:var(--radius);background:linear-gradient(180deg,var(--panel),var(--panel-2));padding:20px 22px;transition:border-color .25s ease}
+.panel:hover{border-color:rgba(126,143,178,.32)}
+.panel h3{font-size:13.5px;font-weight:600;letter-spacing:.3px;margin-bottom:4px}
+.panel .hint{font-size:12px;color:var(--muted);margin-bottom:14px}
+.chart-box{position:relative;height:250px}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wrap > *{animation:rise .5s ease both}
+.wrap > *:nth-child(2){animation-delay:.05s}.wrap > *:nth-child(3){animation-delay:.1s}
+.wrap > *:nth-child(4){animation-delay:.15s}.wrap > *:nth-child(5){animation-delay:.2s}
+.wrap > *:nth-child(6){animation-delay:.25s}.wrap > *:nth-child(7){animation-delay:.3s}
+.wrap > *:nth-child(n+8){animation-delay:.35s}
+
+/* funnel */
+.funnel{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.f-row{display:grid;grid-template-columns:120px 1fr 90px;gap:12px;align-items:center}
+.f-row .name{font-size:12.5px;color:var(--muted)}
+.f-bar{height:30px;border-radius:8px;background:rgba(255,122,26,.14);position:relative;overflow:hidden}
+.f-bar span{position:absolute;inset:0;border-radius:8px;background:linear-gradient(90deg,var(--orange),#FF9C4D);transform-origin:left;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.f-row .num{font-size:15px;font-weight:600;text-align:right}
+.f-row .num small{display:block;font-weight:400;color:var(--muted);font-size:11px}
+
+/* status board */
+.status-list{display:flex;flex-direction:column;gap:12px;margin-top:8px}
+.s-row{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--faint);border-radius:10px;padding:12px 16px}
+.s-row .tag{display:flex;align-items:center;gap:10px;font-size:13.5px}
+.s-dot{width:9px;height:9px;border-radius:50%}
+.s-row .n{font-size:18px;font-weight:600}
+  /* table */
+table{width:100%;border-collapse:collapse;margin-top:8px}
+th{font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--muted);text-align:left;padding:9px 12px;border-bottom:1px solid var(--faint);font-weight:500}
+td{padding:11px 12px;font-size:13.5px;border-bottom:1px solid rgba(126,143,178,.08)}
 tr:last-child td{border-bottom:0}
-tbody tr{transition:background .15s}
-tbody tr:hover td{background:#f8fafc}
-td.num{font-variant-numeric:tabular-nums;color:var(--muted)}
-.client{display:inline-flex;align-items:center;gap:10px}
-.client b{font-weight:600;color:var(--text)}
-.av{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;letter-spacing:.3px;flex:none}
-.tag{display:inline-flex;align-items:center;padding:4.5px 9px;border-radius:999px;font-weight:700;font-size:11.5px}
-.tag.ok{background:var(--green-bg);color:var(--green)}
-.tag.wait{background:var(--amber-bg);color:#8d6106}
-.tag.bad{background:var(--red-bg);color:var(--red)}
-.tag.neutral{background:#eef2f7;color:#5b6b7f}
-.callbtn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--green);text-decoration:none;box-shadow:0 3px 10px rgba(22,160,90,.35);transition:transform .15s,background .15s}
-.callbtn svg{width:15px;height:15px;fill:#fff}
-.callbtn:hover{background:#0f8449;transform:scale(1.07)}
-.empty{color:var(--faint);padding:26px;text-align:center;font-size:13px}
+.chip{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.4px;padding:4px 10px;border-radius:999px}
+.chip.booked{background:var(--green-soft);color:var(--green)}
+.chip.completed{background:rgba(126,143,178,.15);color:var(--ink)}
+.chip.retry{background:rgba(255,194,75,.14);color:var(--amber)}
+.chip.nocontact{background:rgba(255,90,110,.13);color:var(--red)}
+.chip.calling{background:var(--orange-soft);color:var(--orange)}
+td .who{font-weight:600}
+td .who small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
+.empty{color:var(--muted);text-align:center;padding:28px 0;font-size:13px}
 
-/* ---------- misc ---------- */
-.notice{display:none;background:var(--red-bg);color:#a33a33;border:1px solid #f2c2bc;border-radius:13px;padding:12px 14px;margin-bottom:14px;font-size:13px}
-.notice.show{display:block}
-.view{display:none}
-.view.active{display:block;animation:rise .3s ease}
-@keyframes rise{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-button:focus-visible,a:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+footer{margin-top:44px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
 
-/* ---------- mobile ---------- */
-.mobiletabs{display:none;position:sticky;bottom:0;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));z-index:5;gap:6px}
-.mobiletabs button{flex:1;border:0;background:transparent;padding:8px 4px;border-radius:11px;color:var(--muted);font-weight:700;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.mobiletabs button svg{width:18px;height:18px}
-.mobiletabs button.active{background:var(--navy);color:#fff}
-@media(max-width:1080px){
-  .app{grid-template-columns:1fr}.side{display:none}
-  main{padding:18px 14px 92px}
-  .mobiletabs{display:flex}
-  .grid{grid-template-columns:1fr}
-  .kpis{grid-template-columns:repeat(2,1fr)}
-  .top h1{font-size:21px}
-  .band{grid-template-columns:1fr;gap:16px;padding:20px}
-  .band-div{display:none}
-  .band .right{text-align:left}
-  .countdown{font-size:34px}
-  .countdown::after{margin:7px auto 6px 0}
+@media(max-width:1020px){
+  .kpis{grid-template-columns:repeat(3,1fr)}
+  .grid-2{grid-template-columns:1fr}
+  .roi-equation{grid-template-columns:1fr;gap:8px}
+  .roi-op{display:none}
 }
-@media(max-width:520px){
-  .kpis{grid-template-columns:1fr 1fr;gap:10px}
-  .kpi .value{font-size:26px}
-  .chart{height:215px}
-  .top{display:block}
-  .topright{text-align:left;margin-top:8px}
-}
-@media(prefers-reduced-motion:reduce){
-  *{animation:none!important;transition:none!important}
-}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,1fr)}.wrap{padding:18px 16px 60px}.topbar{padding:14px 16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 </style>
 </head>
 <body>
-<div class="app">
-  <aside class="side">
-    <div class="brand"><div class="big">CONCISE<br><span>FINANCE</span></div><div class="small">AI OPERATIONS</div></div>
-    <div class="menu-label">MENU</div>
-    <div class="nav" id="nav">
-      <button class="active" data-view="overview"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>Overview</button>
-      <button data-view="appointments"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2H7zm-2 8h14v10H5V10z"/></svg>Appointments</button>
-      <button data-view="reminders"><svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 002.45-2h-4.9A2.5 2.5 0 0012 22zm6-6v-5a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2z"/></svg>Reminders</button>
-      <button data-view="calls"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24 11.36 11.36 0 003.57.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.36 11.36 0 00.57 3.57 1 1 0 01-.24 1.01l-2.21 2.21z"/></svg>Call log</button>
-    </div>
-    <div class="sidefoot">
-      <div class="cap">DATA SOURCE</div>
-      <div class="live"><span class="dot" id="dot"></span><span id="srcText">Google Sheets live</span></div>
-      <div class="tz">Times shown in Australia/Sydney</div>
-    </div>
-  </aside>
-  <main>
-    <div class="top">
-      <div><h1>Sarah AI Dashboard</h1><div class="sub">Live call, appointment and reminder tracking</div></div>
-      <div class="topright">
-        <div id="clock">—</div><div>Updated: <span id="updated">—</span></div>
-        <button class="refresh" onclick="loadData()"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.96 7.96 0 0012 4c-4.42 0-7.99 3.58-8 8s3.58 8 8 8c3.73 0 6.84-2.55 7.73-6h-2.08a5.99 5.99 0 01-5.65 4c-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>Refresh</button>
-      </div>
-    </div>
-    <div class="notice" id="notice"></div>
 
-    <div class="band">
-      <div>
-        <span class="pill"><span class="pulse"></span>Sarah online</span>
-        <h2>AI appointment system</h2>
-        <div class="band-sub">Calls → bookings → reminders, fully automated</div>
-      </div>
-      <div class="band-div"></div>
-      <div>
-        <div class="band-label">Next appointment</div>
-        <h2 id="nextClient">—</h2>
-        <div class="band-sub" id="nextTime">No upcoming bookings</div>
-      </div>
-      <div class="band-div"></div>
-      <div class="right">
-        <div class="band-label">Starts in</div>
-        <div class="countdown" id="countdown">—</div>
-        <div class="band-sub"><span id="queueText">—</span> reminders</div>
-      </div>
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-dot">S</div>
+    <h1>Sarah<small>AI calling · Concise Finance</small></h1>
+  </div>
+  <div class="top-right">
+    <span class="demo-badge" id="demoBadge">Demo data</span>
+    <div class="range" role="tablist" aria-label="Date range">
+      <button class="active" data-days="1">Today</button>
+      <button data-days="7">7 days</button>
+      <button data-days="30">30 days</button>
+      <button data-days="0">All</button>
     </div>
-
-    <section class="view active" id="overview">
-      <div class="kpis">
-        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--blue)"></span><span class="label">Total calls</span></div><div class="value" id="totalCalls">0</div><div class="hint">All logged calls</div></div>
-        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--green)"></span><span class="label">Appointments</span></div><div class="value" id="bookedCalls">0</div><div class="hint">Booked = Yes</div></div>
-        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--orange)"></span><span class="label">Booking rate</span></div><div class="value" id="bookingRate">0%</div><div class="hint">Bookings ÷ total calls</div></div>
-        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--purple)"></span><span class="label">Avg duration</span></div><div class="value" id="avgDuration">0s</div><div class="hint">Across completed calls</div></div>
-      </div>
-      <div class="kpis">
-        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--green)"></span><span class="label">1 hour sent</span></div><div class="value" id="oneHourSent">0</div><div class="hint">SMS reminders delivered</div></div>
-        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--green)"></span><span class="label">15 min sent</span></div><div class="value" id="fifteenSent">0</div><div class="hint">SMS reminders delivered</div></div>
-        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--amber)"></span><span class="label">1 hour pending</span></div><div class="value" id="oneHourPending">0</div><div class="hint">Booked, not yet sent</div></div>
-        <div class="kpi"><div class="kpihead"><span class="kdot" style="background:var(--amber)"></span><span class="label">15 min pending</span></div><div class="value" id="fifteenPending">0</div><div class="hint">Booked, not yet sent</div></div>
-      </div>
-      <div class="grid">
-        <div class="card"><h3>Call outcomes</h3><div class="cardsub">How every call ended</div><div class="chart"><canvas id="outcomesChart"></canvas></div></div>
-        <div class="card"><h3>Daily activity</h3><div class="cardsub">Calls handled per day</div><div class="chart"><canvas id="dailyChart"></canvas></div></div>
-        <div class="card"><h3>Booking split</h3><div class="cardsub">Booked vs not booked</div><div class="chart"><canvas id="bookingChart"></canvas></div></div>
-        <div class="card"><h3>Reminder progress</h3><div class="cardsub">Sent vs pending, both tiers</div><div class="chart"><canvas id="reminderChart"></canvas></div></div>
-      </div>
-    </section>
-
-    <section class="view" id="appointments"><div class="card"><h3>Upcoming appointments</h3><div class="cardsub">Tap the green button to call a client</div><div class="tablewrap"><table><thead><tr><th>When</th><th>Client</th><th>Phone</th><th>Call</th><th>1 Hour</th><th>15 Min</th></tr></thead><tbody id="apptRows"></tbody></table></div></div></section>
-    <section class="view" id="reminders"><div class="card"><h3>Reminder status</h3><div class="cardsub">Every booked client and where their reminders are up to</div><div class="tablewrap"><table><thead><tr><th>Client</th><th>Phone</th><th>Call</th><th>Appointment</th><th>1 Hour Reminder</th><th>15 Minute Reminder</th><th>Status</th></tr></thead><tbody id="remRows"></tbody></table></div></div></section>
-    <section class="view" id="calls"><div class="card"><h3>Full call log</h3><div class="cardsub">Every call Sarah has handled, newest first</div><div class="tablewrap"><table><thead><tr><th>Call Time</th><th>Client</th><th>Phone</th><th>Outcome</th><th>Duration</th><th>Appointment</th><th>Booked</th><th>1 Hour</th><th>15 Min</th></tr></thead><tbody id="callRows"></tbody></table></div></div></section>
-  </main>
+    <div class="live-pill"><span class="dot"></span><span id="clock" class="mono">—</span></div>
+  </div>
 </div>
-<div class="mobiletabs" id="mob">
-  <button class="active" data-view="overview"><svg viewBox="0 0 24 24"><path d="M12 3l9 8h-3v9h-5v-6h-2v6H6v-9H3z"/></svg>Overview</button>
-  <button data-view="appointments"><svg viewBox="0 0 24 24"><path d="M7 2v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2h-2V2h-2v2H9V2H7zm-2 8h14v10H5V10z"/></svg>Appts</button>
-  <button data-view="reminders"><svg viewBox="0 0 24 24"><path d="M12 22a2.5 2.5 0 002.45-2h-4.9A2.5 2.5 0 0012 22zm6-6v-5a6 6 0 10-12 0v5l-2 2v1h16v-1l-2-2z"/></svg>Reminders</button>
-  <button data-view="calls"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24 11.36 11.36 0 003.57.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.36 11.36 0 00.57 3.57 1 1 0 01-.24 1.01l-2.21 2.21z"/></svg>Calls</button>
+
+<div class="wrap">
+
+  <!-- ================= ROI HERO ================= -->
+  <div class="roi">
+    <div class="roi-head">
+      <div>
+        <h2>What Sarah earns you</h2>
+        <p>The expected commission from appointments Sarah has booked, minus everything she costs to run — calls and software included. Adjust the assumptions to your book and the numbers recalculate instantly.</p>
+      </div>
+    </div>
+
+    <div class="roi-equation">
+      <div class="roi-cell roi-value">
+        <div class="lbl">What Sarah created</div>
+        <div class="big mono" id="roiValue">$0</div>
+        <div class="sub">expected commission from <span class="mono" id="roiBookings">0</span> booked appointments</div>
+      </div>
+      <div class="roi-op">−</div>
+      <div class="roi-cell roi-cost">
+        <div class="lbl">What Sarah cost</div>
+        <div class="big mono" id="roiCost">$0</div>
+        <div class="sub"><span class="mono" id="roiCalls">0</span> calls (~$<span class="mono" id="roiPerCall">0.45</span> ea) + <span class="mono" id="roiFeeShare">$0</span> software</div>
+      </div>
+      <div class="roi-op">=</div>
+      <div class="roi-cell roi-result">
+        <div class="lbl">Net gain</div>
+        <div class="big mono" id="roiNet">$0</div>
+        <div class="sub" id="roiPerDollar">Every $1 in returns —</div>
+      </div>
+    </div>
+
+    <div class="assumptions">
+      <div class="assump">
+        <label for="aLoan">Avg loan size</label>
+        <div class="field">$<input id="aLoan" class="mono" type="number" value="500000" min="0" step="10000"></div>
+      </div>
+      <div class="assump">
+        <label for="aUpfront">Upfront rate</label>
+        <div class="field"><input id="aUpfront" class="mono" type="number" value="0.6" min="0" max="5" step="0.05"><span class="unit">%</span></div>
+      </div>
+      <div class="assump">
+        <label for="aSettle">Appointment → settled</label>
+        <div class="field"><input id="aSettle" class="mono" type="number" value="25" min="0" max="100" step="1"><span class="unit">%</span></div>
+      </div>
+      <div class="assump">
+        <label for="aCost">Avg cost per call</label>
+        <div class="field">$<input id="aCost" class="mono" type="number" value="0.45" min="0" step="0.05"></div>
+      </div>
+      <div class="assump">
+        <label for="aFee">Software fee / month</label>
+        <div class="field">$<input id="aFee" class="mono" type="number" value="500" min="0" step="50"></div>
+      </div>
+      <div class="assump-note">$500k at 0.6% upfront = <span class="mono" id="commissionPreview">$3,000</span> per settled loan. Plug your own book in during a demo — the case makes itself.<br><a href="#" id="resetAssump" style="font-size:12px">Reset to defaults</a></div>
+    </div>
+  </div>
+
+  <!-- ================= UPCOMING APPOINTMENTS ================= -->
+  <div class="section-label">Upcoming appointments</div>
+  <div class="panel">
+    <div class="hint" style="margin-bottom:10px">Booked by Sarah — tap the phone to call the client now.</div>
+    <div class="appt-list" id="apptList"><div class="empty">No upcoming appointments yet.</div></div>
+  </div>
+
+  <!-- ================= PERFORMANCE STRIP ================= -->
+  <div class="section-label">Sarah's performance</div>
+  <div class="perf-strip">
+    <div class="perf-cell gauge-cell">
+      <svg class="donut" id="donutSvg" viewBox="0 0 140 140" aria-label="Call outcomes"></svg>
+      <div class="donut-center"><div class="dc-num mono" id="dcNum">—</div><div class="dc-lbl">answer rate</div></div>
+      <div class="donut-legend" id="donutLegend"></div>
+    </div>
+    <div class="perf-cell ring-cell">
+      <svg class="ring" id="ringSvg" viewBox="0 0 120 120" aria-label="Booking rate"></svg>
+      <div class="ring-center"><div class="rc-num mono" id="rcNum">—</div><div class="rc-lbl">chats become<br>appointments</div></div>
+    </div>
+    <div class="perf-cell stat-stack" id="statStack"></div>
+  </div>
+
+  <!-- ================= FUNNEL + STATUS ================= -->
+  <div class="section-label">Where every contact stands</div>
+  <div class="grid-2">
+    <div class="panel">
+      <h3>Conversion funnel</h3>
+      <div class="hint">Contacts → dialled → answered → appointment</div>
+      <div class="funnel" id="funnel"></div>
+    </div>
+    <div class="panel">
+      <h3>Queue status</h3>
+      <div class="hint">Live state of the calling list</div>
+      <div class="status-list" id="statusList"></div>
+    </div>
+  </div>
+
+  <!-- ================= OUTCOME CHART + RETRY ================= -->
+  <div class="grid-2" style="margin-top:14px">
+    <div class="panel">
+      <h3>Daily activity</h3>
+      <div class="hint">Calls and appointments by day</div>
+      <div class="chart-box"><canvas id="dailyChart"></canvas></div>
+    </div>
+    <div class="panel">
+      <h3>At this pace</h3>
+      <div class="hint">Projected from recent booking rate and your assumptions</div>
+      <div class="proj-list">
+        <div class="proj-row"><div class="lbl">Appointments / month</div><div class="big mono" id="pApptMonth">—</div></div>
+        <div class="proj-row"><div class="lbl">Pipeline value / month</div><div class="big mono" id="pValMonth">—</div></div>
+        <div class="proj-row accent"><div class="lbl">Pipeline value / year</div><div class="big mono" id="pValYear">—</div></div>
+      </div>
+      <div class="proj-note" id="projNote">Based on the last 7 days of calling.</div>
+    </div>
+  </div>
+
+  <!-- ================= CLIENT INTELLIGENCE ================= -->
+  <div class="section-label">What Sarah is learning</div>
+  <div class="intel-grid" id="intelGrid">
+    <div class="empty" style="grid-column:1/-1">Call summaries will appear here after Sarah's first conversations.</div>
+  </div>
+
+  <footer>
+    <span>Sarah v7 · Concise Finance · groupcf.com.au</span>
+    <span id="lastSync" class="mono">—</span>
+  </footer>
 </div>
+
 <script>
-const SPREADSHEET_ID="12Bt0PgU_D60Kox9OBESx_kZcDUd4cT3NQcBnKnTB8Y4";
-const SHEET_NAME="Call Log";
-let charts={}, allRows=[], lastLoaded=null;
-const AEST='Australia/Sydney';
-if(window.Chart){Chart.defaults.font.family="'Inter',system-ui,sans-serif";Chart.defaults.font.size=12;Chart.defaults.color='#64748b'}
-const centerText={id:'centerText',afterDraw(c){const total=(c.data.datasets[0]&&c.data.datasets[0].data||[]).reduce((a,b)=>a+(Number(b)||0),0);const meta=c.getDatasetMeta(0).data[0];if(!meta)return;const ctx=c.ctx;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font="700 26px 'Space Grotesk','Inter',sans-serif";ctx.fillStyle='#0e2340';ctx.fillText(total,meta.x,meta.y-8);ctx.font="700 9px 'Inter',sans-serif";ctx.fillStyle='#94a3b8';ctx.fillText('TOTAL CALLS',meta.x,meta.y+13);ctx.restore()}};
-function norm(s){return String(s??'').trim().toLowerCase()}
-function yes(v){return ['yes','sent','true','y'].includes(norm(v))}
-function parseDate(v){ if(v===null||v===undefined||v==='')return null; if(v instanceof Date)return v; let s=String(v).trim();
- let g=s.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)$/); if(g){return new Date(Date.UTC(+g[1],+g[2],+g[3],(+(g[4]||0))-10,+(g[5]||0),+(g[6]||0)))}
- if(/^\d{5}(\.\d+)?$/.test(s)){const n=parseFloat(s); if(n>25569&&n<80000){return new Date(Math.round((n-25569)*86400000)-36000000)}}
- let vb=s.match(/(\d{1,2})(?:st|nd|rd|th)?\s+of\s+([A-Za-z]+)\s+(\d{4})(?:\s+at\s+(\d{1,2})[:.](\d{2})\s*([AP]\.?M\.?)?)?/i);
- if(vb){const months={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};const mo=months[vb[2].toLowerCase()];if(mo!==undefined){let h=vb[4]?+vb[4]:9;const min=vb[5]?+vb[5]:0;const ap=(vb[6]||'').replace(/\./g,'').toUpperCase();if(ap==='PM'&&h<12)h+=12;if(ap==='AM'&&h===12)h=0;return new Date(`${vb[3]}-${String(mo+1).padStart(2,'0')}-${String(vb[1]).padStart(2,'0')}T${String(h).padStart(2,'0')}:${String(min).padStart(2,'0')}:00+10:00`)}}
- let m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})(?:[\sT]+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([AP]M)?)?/i); if(m){let h=m[4]?+m[4]:0;const ap=(m[7]||'').toUpperCase();if(ap==='PM'&&h<12)h+=12;if(ap==='AM'&&h===12)h=0;return new Date(`${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}T${String(h).padStart(2,'0')}:${m[5]||'00'}:${m[6]||'00'}+10:00`)}
- let d=new Date(s); if(!isNaN(d))return d;
- return null; }
-function fmt(d, opts={}){ if(!d)return '—'; return d.toLocaleString('en-AU',{timeZone:AEST,weekday:'short',day:'2-digit',month:'short',hour:'numeric',minute:'2-digit',hour12:true,...opts}) }
-function minutesUntil(d){return d?Math.round((d-new Date())/60000):null}
-function cell(row,i){return row.c&&row.c[i]?row.c[i].v:''}
-function loadData(){const cb='cb'+Date.now(); window[cb]=json=>{try{parse(json); render(); ok(true); lastLoaded=Date.now();}catch(e){err(e.message); ok(false)} finally{delete window[cb]; document.getElementById(cb)?.remove();}}; const s=document.createElement('script'); s.id=cb; s.src=`https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SHEET_NAME)}&tqx=responseHandler:${cb}&_=${Date.now()}`; s.onerror=()=>{err('Could not load Google Sheet. Check sharing and internet connection.'); ok(false)}; document.body.appendChild(s)}
-function parse(json){const t=json.table;const rows=t.rows||[];const labels=(t.cols||[]).map(c=>norm(c&&c.label));const hasLabels=labels.some(l=>l);let headers,dataRows;if(hasLabels){headers=labels;dataRows=rows}else{if(rows.length<2){allRows=[];return}headers=rows[0].c.map(c=>norm(c&&c.v));dataRows=rows.slice(1)} const idx=name=>headers.findIndex(h=>h===norm(name)); const I={call:idx('Call Time Stamp'),client:idx('Example Client'),phone:idx('Phone'),outcome:idx('Outcome'),duration:idx('Duration (Sec)'),appt:idx('Appointment Time'),booked:idx('Booked'),callid:idx('Call ID'),one:idx('One Hour Reminder'),fifteen:idx('15 Minute Reminder')}; allRows=dataRows.map(r=>({callTime:cell(r,I.call),client:cell(r,I.client),phone:cell(r,I.phone),outcome:cell(r,I.outcome)||'No outcome',duration:Number(cell(r,I.duration)||0),apptRaw:cell(r,I.appt),appt:parseDate(cell(r,I.appt)),booked:cell(r,I.booked),callid:cell(r,I.callid),one:cell(r,I.one),fifteen:cell(r,I.fifteen)})).filter(r=>r.callTime||r.client||r.phone||r.outcome||r.apptRaw)}
-function render(){const booked=allRows.filter(r=>yes(r.booked)); const total=allRows.length; const rate=total?Math.min(100,(booked.length/total*100)).toFixed(1):'0.0'; const avg=allRows.length?Math.round(allRows.reduce((s,r)=>s+(r.duration||0),0)/allRows.length):0; const oneSent=booked.filter(r=>yes(r.one)).length; const fifSent=booked.filter(r=>yes(r.fifteen)).length; const onePend=booked.filter(r=>!yes(r.one)).length; const fifPend=booked.filter(r=>!yes(r.fifteen)).length; set('totalCalls',total);set('bookedCalls',booked.length);set('bookingRate',rate+'%');set('avgDuration',avg+'s');set('oneHourSent',oneSent);set('fifteenSent',fifSent);set('oneHourPending',onePend);set('fifteenPending',fifPend);set('queueText',`${onePend+fifPend} pending`);
- const future=booked.filter(r=>r.appt&&r.appt>new Date()).sort((a,b)=>a.appt-b.appt); if(future[0]){set('nextClient',future[0].client||'Booked client');set('nextTime',fmt(future[0].appt)); const mu=minutesUntil(future[0].appt); set('countdown',mu<=0?'Now':mu+'m')} else {set('nextClient','—');set('nextTime','No upcoming bookings');set('countdown','—')}
- makeOutcomeChart(); makeDailyChart(); makeBookingChart(booked.length,total); makeReminderChart(oneSent,onePend,fifSent,fifPend); renderTables(booked,future); document.getElementById('updated').textContent='just now'}
-function set(id,v){document.getElementById(id).textContent=v}
-function tag(v,type){return `<span class="tag ${type}">${v}</span>`}
-function remTag(v){return yes(v)?tag('Sent','ok'):tag('Pending','wait')}
-function telHref(p){let s=String(p||'').replace(/[^\d+]/g,''); if(!s)return ''; if(s.startsWith('+'))return 'tel:'+s; if(s.startsWith('61'))return 'tel:+'+s; if(s.startsWith('0'))return 'tel:+61'+s.slice(1); if(s.length===9&&s.startsWith('4'))return 'tel:+61'+s; return 'tel:'+s}
-function callBtn(p){const h=telHref(p); return h?`<a class="callbtn" href="${h}" title="Call ${p}"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24 11.36 11.36 0 003.57.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1 11.36 11.36 0 00.57 3.57 1 1 0 01-.24 1.01l-2.21 2.21z"/></svg></a>`:tag('—','neutral')}
-function av(name){const n=String(name||'').trim();const init=n?n.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase():'–';const hues=[214,26,152,262,190,330];let h=0;for(const ch of n)h=(h*31+ch.charCodeAt(0))%997;const hue=n?hues[h%hues.length]:215;return `<span class="av" style="background:hsl(${hue} 60% 92%);color:hsl(${hue} 55% 34%)">${init}</span>`}
-function renderTables(booked,future){document.getElementById('apptRows').innerHTML=future.length?future.map(r=>`<tr><td>${fmt(r.appt)}</td><td><span class="client">${av(r.client)}<b>${r.client||'—'}</b></span></td><td class="num">${r.phone||'—'}</td><td>${callBtn(r.phone)}</td><td>${remTag(r.one)}</td><td>${remTag(r.fifteen)}</td></tr>`).join(''):`<tr><td colspan="6" class="empty">No upcoming appointments yet. New bookings from Sarah appear here automatically.</td></tr>`; document.getElementById('remRows').innerHTML=booked.length?booked.sort((a,b)=>(a.appt||0)-(b.appt||0)).map(r=>{const done=yes(r.one)&&yes(r.fifteen);return `<tr><td><span class="client">${av(r.client)}<b>${r.client||'—'}</b></span></td><td class="num">${r.phone||'—'}</td><td>${callBtn(r.phone)}</td><td>${fmt(r.appt)}</td><td>${remTag(r.one)}</td><td>${remTag(r.fifteen)}</td><td>${done?tag('Complete','ok'):tag('Action needed','wait')}</td></tr>`}).join(''):`<tr><td colspan="7" class="empty">No booked appointments logged yet.</td></tr>`; document.getElementById('callRows').innerHTML=allRows.length?allRows.slice().reverse().map(r=>`<tr><td>${r.callTime||'—'}</td><td><span class="client">${av(r.client)}<b>${r.client||'—'}</b></span></td><td class="num">${r.phone||'—'}</td><td>${tag(r.outcome||'—',yes(r.booked)?'ok':'neutral')}</td><td class="num">${r.duration||0}s</td><td>${fmt(r.appt)}</td><td>${yes(r.booked)?tag('Yes','ok'):tag('No','neutral')}</td><td>${r.one?remTag(r.one):tag('—','neutral')}</td><td>${r.fifteen?remTag(r.fifteen):tag('—','neutral')}</td></tr>`).join(''):`<tr><td colspan="9" class="empty">No call rows found.</td></tr>`}
-function makeOutcomeChart(){const counts={}; allRows.forEach(r=>counts[r.outcome||'No outcome']=(counts[r.outcome||'No outcome']||0)+1); chart('outcomesChart','doughnut',Object.keys(counts),Object.values(counts),['#16a05a','#2671c9','#e6a817','#7a5cc5','#d94f45','#8a99ab'])}
-function makeDailyChart(){const counts={}; allRows.forEach(r=>{const d=parseDate(r.callTime); const k=d?d.toLocaleDateString('en-AU',{timeZone:AEST,day:'2-digit',month:'short'}):'Unknown'; counts[k]=(counts[k]||0)+1}); chart('dailyChart','bar',Object.keys(counts),Object.values(counts),['#2671c9'])}
-function makeBookingChart(bookedCount,total){const notBooked=Math.max(0,total-bookedCount); chart('bookingChart','pie',['Booked','Not Booked'],[bookedCount,notBooked],['#16a05a','#c3ccd8'])}
-function makeReminderChart(oneSent,onePend,fifSent,fifPend){chart('reminderChart','pie',['1 Hr Sent','1 Hr Pending','15 Min Sent','15 Min Pending'],[oneSent,onePend,fifSent,fifPend],['#16a05a','#e6a817','#2671c9','#d94f45'])}
-function chart(id,type,labels,data,colors){const el=document.getElementById(id); if(!el)return; if(charts[id])charts[id].destroy(); const pie=type!=='bar'; charts[id]=new Chart(el,{type,data:{labels,datasets:[{data,backgroundColor:pie?colors:'#2671c9',hoverBackgroundColor:pie?colors:'#1e5eab',borderWidth:pie?3:0,borderColor:'#fff',borderRadius:pie?8:9,spacing:pie?2:0,hoverOffset:pie?6:0,maxBarThickness:40}]},options:{maintainAspectRatio:false,plugins:{legend:{display:pie,position:'right',labels:{usePointStyle:true,boxWidth:8,padding:14,font:{weight:600}}},tooltip:{backgroundColor:'#0e2340',padding:12,cornerRadius:10,titleFont:{weight:700},displayColors:false,callbacks:pie?{label:c=>{const t=c.dataset.data.reduce((a,b)=>a+b,0)||1;return ` ${c.label}: ${c.parsed} (${(c.parsed/t*100).toFixed(1)}%)`}}:{}}},scales:type==='bar'?{y:{beginAtZero:true,ticks:{precision:0},grid:{color:'#eef2f7'},border:{display:false}},x:{grid:{display:false},border:{display:false}}}:undefined,cutout:type==='doughnut'?'70%':undefined},plugins:type==='doughnut'?[centerText]:[]})}
-function ok(good){document.getElementById('dot').style.background=good?'var(--green)':'var(--red)';document.getElementById('srcText').textContent=good?'Google Sheets live':'Connection issue'}
-function err(m){const n=document.getElementById('notice');n.textContent=m;n.classList.add('show')}
-function switchView(v){document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));document.getElementById(v).classList.add('active');document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v))}
-document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>switchView(b.dataset.view));setInterval(()=>{document.getElementById('clock').textContent=new Date().toLocaleString('en-AU',{timeZone:AEST,weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit',hour12:true}); if(lastLoaded){const m=Math.floor((Date.now()-lastLoaded)/60000);document.getElementById('updated').textContent=m?' '+m+'m ago':'just now'}},1000);setInterval(loadData,30000); if('serviceWorker' in navigator){navigator.serviceWorker.register('service-worker.js').catch(()=>{})} loadData();
+/* ================= CONFIG ================= */
+const SHEET_ID = '12Bt0PgU_D60Kox9OBESx_kZcDUd4cT3NQcBnKnTB8Y4';
+const SHEET_TAB = 'Sheet4';
+
+/* Column letters -> indices (A=0). Matches Sheet4 layout. */
+const COL = {first:0, last:1, email:2, mobile:3, state:4, tz:5, suburb:6, campaign:7,
+  batch:8, approved:9, status:10, attempts:11, next:12, retryDate:13, outcome:14,
+  convOutcome:15, sms:16, emailSent:17, apptDate:18, apptTime:19, duration:20,
+  summary:21, bestTime:22, dnc:23, callId:24};
+
+let rows = [];          // parsed contact rows
+let demoMode = false;
+let rangeDays = 1;      // 1 today, 7, 30, 0=all
+let dailyChart = null;
+/* ================= UTILITIES ================= */
+const $ = id => document.getElementById(id);
+const fmt$ = n => '$' + Math.round(n).toLocaleString('en-AU');
+const pct = (a,b) => b>0 ? Math.round(a/b*100)+'%' : '—';
+function parseDate(v){
+  if(v==null || v==='') return null;
+  if(v instanceof Date) return isNaN(v)?null:v;
+  const s = String(v).trim();
+  let m = s.match(/^Date\((\d+),(\d+),(\d+)(?:,(\d+),(\d+),(\d+))?\)$/); // gviz Date()
+  if(m) return new Date(+m[1], +m[2], +m[3], +(m[4]||0), +(m[5]||0), +(m[6]||0));
+  m = s.match(/^(\d{4})-(\d{2})-(\d{2})T?/);                             // ISO
+  if(m) return new Date(s);
+  m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);                          // DD/MM/YYYY
+  if(m) return new Date(+m[3], +m[2]-1, +m[1]);
+  m = s.match(/the\s+(\d{1,2})\w*\s+of\s+(\w+)\s+(\d{4})/i);              // "Saturday the 11th of July 2026"
+  if(m){ const d = new Date(`${m[2]} ${m[1]}, ${m[3]}`); return isNaN(d)?null:d; }
+  const d = new Date(s); return isNaN(d)?null:d;
+}
+function inRange(d){
+  if(rangeDays===0) return true;
+  if(!d) return false;
+  const now = new Date(); const start = new Date(now);
+  start.setHours(0,0,0,0);
+  if(rangeDays>1) start.setDate(start.getDate()-(rangeDays-1));
+  return d >= start && d <= now;
+}
+function secsToMin(s){ if(!s) return '—'; const m=Math.floor(s/60), r=Math.round(s%60); return m+':'+String(r).padStart(2,'0'); }
+
+/* ================= DATA LOAD (gviz JSONP) ================= */
+function loadSheet(){
+  const cb = 'gv_' + Date.now();
+  const timer = setTimeout(()=>{ if(!rows.length) enterDemo(); }, 6000);
+  window[cb] = resp => {
+    clearTimeout(timer);
+    try{
+      const table = resp.table;
+      const raw = table.rows.map(r => (r.c||[]).map(c => c ? (c.v!=null?c.v:(c.f||'')) : ''));
+      // header detection: if first row's mobile col isn't a phone-ish value and first col says "First name", drop it
+      let data = raw;
+      if(data.length && String(data[0][COL.first]).toLowerCase().includes('first')) data = data.slice(1);
+      rows = data.filter(r => String(r[COL.first]||r[COL.mobile]||'').trim() !== '').map(r => ({
+        name: [r[COL.first],r[COL.last]].filter(Boolean).join(' ').trim() || '—',
+        suburb: r[COL.suburb]||'', mobile: String(r[COL.mobile]||''),
+        approved: String(r[COL.approved]||'').trim(),
+        status: String(r[COL.status]||'').trim(),
+        attempts: Number(r[COL.attempts])||0,
+        next: String(r[COL.next]||'').trim(),
+        outcome: String(r[COL.outcome]||'').trim(),
+        apptDate: parseDate(r[COL.apptDate]),
+        apptRaw: [r[COL.apptDate],r[COL.apptTime]].filter(Boolean).join(' '),
+        duration: Number(r[COL.duration])||0,
+        lastTouch: parseDate(r[COL.retryDate]) || null,
+        summary: String(r[COL.summary]||'').trim(),
+        dnc: String(r[COL.dnc]||'').trim().toLowerCase()==='yes'
+      }));
+      demoMode = false; $('demoBadge').style.display='none';
+      $('lastSync').textContent = 'Synced ' + new Date().toLocaleTimeString('en-AU');
+      render();
+    }catch(e){ console.error('Parse failed', e); enterDemo(); }
+    delete window[cb];
+  };
+  const s = document.createElement('script');
+  s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SHEET_TAB)}&tqx=responseHandler:${cb}`;
+  s.onerror = ()=>{ clearTimeout(timer); enterDemo(); };
+  document.body.appendChild(s);
+}
+
+/* ================= DEMO DATA (pitch mode / offline) ================= */
+function enterDemo(){
+  if(rows.length) return;
+  demoMode = true; $('demoBadge').style.display='inline-block';
+  const today = new Date();
+  const d = off => { const x=new Date(today); x.setDate(x.getDate()-off); return x; };
+  const fut = (days,h,min) => { const x=new Date(today); x.setDate(x.getDate()+days); x.setHours(h,min,0,0); return x; };
+  const mk = (name,sub,status,att,next,outcome,dur,appt,off,sum)=>({name,suburb:sub,mobile:'+61400000000',
+    approved:'Yes',status,attempts:att,next,outcome,duration:dur,
+    apptDate:appt||null, apptRaw:appt? appt.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'}):'', lastTouch:d(off), dnc:false,
+    summary: sum||''});
+  rows = [
+    mk('Michael Tran','Kellyville','Completed',1,'','agent_hangup',126,fut(0,16,30),0,
+      'Client confirmed repayments have increased and his fixed rate expires in November. Interested in reviewing options before then. Appointment booked with Joe.'),
+    mk('Sofia Reyes','Bella Vista','Completed',1,'','agent_hangup',98,fut(1,10,0),0,
+      'Client is considering purchasing an investment property in the next six months and wants to understand her borrowing capacity. Booked a call with Joe.'),
+    mk('David Okafor','Castle Hill','Completed',2,'','user_hangup',74,null,0,
+      'Client recently refinanced through his bank but agreed Joe should check in again in six months to review how the new loan is performing.'),
+    mk('Priya Shah','Rouse Hill','Ready',1,'Evening','voicemail_reached',24,null,0,''),
+    mk('Liam Carter','Kellyville','Completed',1,'','agent_hangup',141,fut(2,14,0),1,
+      'Client\u2019s interest-only period ends in March and repayments will jump significantly. Keen to explore options early. Appointment set.'),
+    mk('Grace Nguyen','Baulkham Hills','No Contact',2,'','voicemail_reached',22,null,1,''),
+    mk('Tom Bishop','Glenwood','Completed',1,'','agent_hangup',88,null,1,
+      'Client is happy with his current loan and rate. No triggers identified. Polite close \u2014 open to a check-in next year.'),
+    mk('Ana Petrova','Norwest','Completed',1,'','agent_hangup',167,fut(3,11,30),2,
+      'Client mentioned a change in employment and wants to consolidate a car loan into the mortgage. Booked with Joe for Thursday.'),
+    mk('Jack Morrison','Stanhope Gdns','Ready',0,'Lunch','',0,null,2,''),
+    mk('Mei Lin','Bella Vista','Completed',2,'','user_hangup',63,null,2,'')
+  ];
+  $('lastSync').textContent = 'Demo dataset';
+  render();
+}
+
+/* ================= METRICS + RENDER ================= */
+function metrics(){
+  const inR = r => rangeDays===0 ? true : (inRange(r.lastTouch) || inRange(r.apptDate) || (rangeDays>=7));
+  const active = rows.filter(r=>!r.dnc);
+  const scoped = active.filter(inR);
+  const dialled = scoped.filter(r=>r.attempts>0 || ['Calling','Completed','No Contact'].includes(r.status) || r.status==='Ready'&&r.next==='Evening');
+  const answered = scoped.filter(r=>['agent_hangup','user_hangup'].includes(r.outcome));
+  const booked = scoped.filter(r=>r.apptDate || /appointment/i.test(r.apptRaw) || (r.apptRaw||'').trim()!=='');
+  const totalCalls = dialled.reduce((s,r)=>s+Math.max(r.attempts, r.attempts>0?r.attempts:1),0) || dialled.length;
+  const durSum = answered.reduce((s,r)=>s+r.duration,0);
+  return {contacts:active.length, scoped, dialled, answered, booked, totalCalls,
+    avgDur: answered.length? durSum/answered.length : 0,
+    statusCounts: countBy(active,'status'),
+    retry: active.filter(r=>r.status==='Ready' && r.next==='Evening')};
+}
+function countBy(arr,key){ const o={}; arr.forEach(r=>{const k=r[key]||'—'; o[k]=(o[k]||0)+1}); return o; }
+
+/* per-day counts over last 14 days for sparklines */
+function dailySeries(pred){
+  const out=[];
+  for(let i=13;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i); d.setHours(0,0,0,0);
+    const e=new Date(d); e.setHours(23,59,59);
+    out.push(rows.filter(r=>r.lastTouch && r.lastTouch>=d && r.lastTouch<=e && pred(r)).length);
+  }
+  return out;
+}
+function drawSpark(id, numSeries, denSeries){
+  const el = $(id); if(!el) return;
+  const pts = numSeries.map((n,i)=> denSeries[i]>0 ? n/denSeries[i] : null);
+  const vals = pts.map(p=>p==null?0:p);
+  const W=120,H=26,max=Math.max(.01,...vals);
+  const xy = vals.map((v,i)=>`${(i/(vals.length-1))*W},${H-3-(v/max)*(H-8)}`);
+  el.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  el.innerHTML = `<polygon class="fill" points="0,${H} ${xy.join(' ')} ${W},${H}"/><polyline points="${xy.join(' ')}"/>`;
+}
+ function render(){
+  const m = metrics();
+  const loan = +$('aLoan').value||0;
+  const upfront = (+$('aUpfront').value||0)/100;
+  const commission = loan * upfront;
+  const settle = (+$('aSettle').value||0)/100;
+  const costPer = +$('aCost').value||0;
+  const feeMonth = +$('aFee').value||0;
+  $('commissionPreview').textContent = fmt$(commission);
+
+  const value = m.booked.length * settle * commission;
+  const feeDays = rangeDays===0 ? 30 : rangeDays;           // "All" ≈ one month of fee
+  const feeShare = feeMonth/30 * feeDays;
+  const cost = m.totalCalls * costPer + feeShare;
+  const net = value - cost;
+  $('roiValue').textContent = fmt$(value);
+  $('roiBookings').textContent = m.booked.length;
+  $('roiCost').textContent = fmt$(cost);
+  $('roiCalls').textContent = m.totalCalls;
+  $('roiPerCall').textContent = costPer.toFixed(2);
+  $('roiFeeShare').textContent = fmt$(feeShare);
+  $('roiNet').textContent = (net<0?'−':'') + fmt$(Math.abs(net));
+  $('roiPerDollar').textContent = cost>0 && value>0
+    ? `Every $1 in returns $${(value/cost).toFixed(2)} · ${m.booked.length? fmt$(cost/m.booked.length):'—'} per appointment`
+    : 'Every $1 in returns —';
+
+  // upcoming appointments (soonest first, tap-to-call)
+  const now = new Date(); const todayEnd = new Date(); todayEnd.setHours(23,59,59);
+  const upcoming = rows.filter(r=>!r.dnc && r.apptDate && r.apptDate >= new Date(now.getFullYear(),now.getMonth(),now.getDate()))
+    .sort((a,b)=>a.apptDate-b.apptDate).slice(0,6);
+  const phoneIcon = '<svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z"/></svg>';
+  $('apptList').innerHTML = upcoming.length ? upcoming.map((r,i)=>{
+    const isToday = r.apptDate <= todayEnd;
+    const day = isToday ? 'Today' : r.apptDate.toLocaleDateString('en-AU',{weekday:'long', day:'numeric', month:'short'});
+    const time = r.apptRaw && /\d{1,2}[:.]\d{2}/.test(r.apptRaw) ? r.apptRaw.match(/\d{1,2}[:.]\d{2}\s*(AM|PM|am|pm)?/)[0]
+      : r.apptDate.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});
+    const tel = String(r.mobile||'').replace(/[^\d+]/g,'');
+    const hasSum = r.summary && r.summary.length>15;
+    return `<div class="appt-wrap${hasSum?' has-sum':''}" data-i="${i}">
+      <div class="appt-row">
+        <div class="who">${r.name}<small>${r.suburb? r.suburb+' · ':''}<span class="mono">${r.mobile}</span></small>
+        ${hasSum?`<button class="reason-btn" aria-expanded="false">Call reason <span class="chev">▾</span></button>`:''}</div>
+        <div class="appt-when${isToday?' today':''}"><div class="day">${day}</div><div class="time mono">${time}</div></div>
+        <a class="call-btn" href="tel:${tel}" aria-label="Call ${r.name}">${phoneIcon}</a>
+      </div>
+      ${hasSum?`<div class="appt-sum"><div class="sum-lbl">What they told Sarah</div>${r.summary}</div>`:''}
+    </div>`;
+  }).join('') : '<div class="empty">No upcoming appointments yet — Sarah\u2019s next booking will appear here.</div>';
+  // expand/collapse via the Call reason button
+  document.querySelectorAll('.appt-wrap.has-sum .reason-btn').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.preventDefault();
+      const w = btn.closest('.appt-wrap');
+      const open = w.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open);
+    });
+  });
+
+  // ===== performance strip: donut (outcomes + answer rate) =====
+  const mix = [
+    ['Conversations', m.answered.length, '#2FD08C'],
+    ['Voicemail', m.scoped.filter(r=>r.outcome==='voicemail_reached').length, '#FFC24B'],
+    ['Busy / no answer', m.scoped.filter(r=>['dial_busy','dial_no_answer'].includes(r.outcome)).length, '#FF5A6E'],
+    ['Not yet called', m.scoped.filter(r=>!r.outcome && r.attempts===0).length, 'rgba(126,143,178,.4)']
+  ];
+  const mixTotal = Math.max(1, mix.reduce((s,x)=>s+x[1],0));
+  const R=56, C=2*Math.PI*R;
+  let acc=0;
+  const segs = mix.filter(x=>x[1]>0).map(([n,v,c])=>{
+    const len=v/mixTotal*C, off=-acc; acc+=len;
+    return `<circle cx="70" cy="70" r="${R}" stroke="${c}" stroke-dasharray="${Math.max(0,len-2)} ${C-len+2}" stroke-dashoffset="${off}"></circle>`;
+  }).join('');
+  $('donutSvg').innerHTML = `<circle class="track" cx="70" cy="70" r="${R}"></circle>${segs}`;
+  $('dcNum').textContent = pct(m.answered.length, m.dialled.length);
+  $('donutLegend').innerHTML = mix.map(([n,v,c])=>
+    `<div class="li"><span class="sw" style="background:${c}"></span>${n}<b class="mono">${v}</b></div>`).join('');
+
+  // booking-rate ring
+  const bookRate = m.answered.length? m.booked.length/m.answered.length : 0;
+  const R2=50, C2=2*Math.PI*R2;
+  $('ringSvg').innerHTML = `<defs><linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FF7A1A"/><stop offset="100%" stop-color="#FFC24B"/></linearGradient></defs>
+    <circle class="track" cx="60" cy="60" r="${R2}"></circle>
+    <circle class="arc" cx="60" cy="60" r="${R2}" stroke-dasharray="${bookRate*C2} ${C2}"></circle>`;
+  $('rcNum').textContent = pct(m.booked.length, m.answered.length);
+
+  // stat stack
+  const icons = {
+    clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    redo:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>',
+    list:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/></svg>',
+    moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>'
+  };
+  const stat = (ic,color,bg,lbl,val)=>`<div class="stat-row">
+    <div class="stat-ic" style="color:${color};background:${bg}">${icons[ic]}</div>
+    <div class="st-lbl">${lbl}</div><div class="st-val mono">${val}</div></div>`;
+  $('statStack').innerHTML =
+    stat('clock','#7E8FB2','rgba(126,143,178,.12)','Avg conversation length', secsToMin(m.avgDur)) +
+    stat('redo','#2FD08C','rgba(47,208,140,.12)','Reached on 2nd+ attempt', m.scoped.filter(r=>r.attempts>1 && (r.status==='Completed'||r.apptRaw)).length) +
+    stat('list','#FF7A1A','rgba(255,122,26,.12)','Still to call', m.statusCounts['Ready']||0) +
+    stat('moon','#FFC24B','rgba(255,194,75,.12)','Follow-ups tonight · 5:30 pm', m.retry.length);
+
+  // funnel
+  const steps = [
+    ['Contacts', m.contacts],
+    ['Dialled', m.dialled.length],
+    ['Answered', m.answered.length],
+    ['Booked', m.booked.length]
+  ];
+  const max = Math.max(1, steps[0][1]);
+  $('funnel').innerHTML = steps.map(([n,v],i)=>`
+    <div class="f-row"><div class="name">${n}</div>
+    <div class="f-bar"><span style="width:${Math.max(3, v/max*100)}%"></span></div>
+    <div class="num mono">${v}<small>${i>0?pct(v,steps[i-1][1])+' of prev':'&nbsp;'}</small></div></div>`).join('');
+
+  // status board
+  const order = [['Ready','#7E8FB2'],['Calling','#FF7A1A'],['Completed','#2FD08C'],['No Contact','#FF5A6E']];
+  $('statusList').innerHTML = order.map(([k,c])=>`
+    <div class="s-row"><div class="tag"><span class="s-dot" style="background:${c}"></span>${k}</div>
+    <div class="n mono">${m.statusCounts[k]||0}</div></div>`).join('');
+
+  // run-rate projection (last 7 days of bookings → month/year)
+  const wkStart = new Date(); wkStart.setDate(wkStart.getDate()-6); wkStart.setHours(0,0,0,0);
+  const wkBookings = rows.filter(r=>r.apptRaw && r.lastTouch && r.lastTouch>=wkStart).length;
+  const apptMonth = wkBookings * (30/7);
+  const valMonth = apptMonth * settle * commission;
+  $('pApptMonth').textContent = apptMonth>=1 ? Math.round(apptMonth) : (wkBookings>0? apptMonth.toFixed(1):'—');
+  $('pValMonth').textContent = wkBookings>0 ? fmt$(valMonth) : '—';
+  $('pValYear').textContent = wkBookings>0 ? fmt$(valMonth*12) : '—';
+  $('projNote').textContent = wkBookings>0
+    ? `Based on ${wkBookings} appointment${wkBookings===1?'':'s'} in the last 7 days, at your settle rate and commission.`
+    : 'Projections appear after the first week of calling.';
+
+  // client intelligence cards (latest AI summaries)
+  const intel = [...rows].filter(r=>r.summary && r.summary.length>15)
+    .sort((a,b)=>(b.lastTouch||0)-(a.lastTouch||0)).slice(0,3);
+  $('intelGrid').innerHTML = intel.length ? intel.map(r=>{
+    const t = r.summary.length>220 ? r.summary.slice(0,217)+'…' : r.summary;
+    return `<div class="intel-card"><div class="txt">${t}</div>
+      <div class="meta"><span><b>${r.name}</b>${r.suburb? ' · '+r.suburb:''}</span>
+      <span class="mono">${r.lastTouch? r.lastTouch.toLocaleDateString('en-AU',{day:'numeric',month:'short'}):''}</span></div></div>`;
+  }).join('') : '<div class="empty" style="grid-column:1/-1">Call summaries will appear here after Sarah\u2019s first conversations.</div>';
+
+  renderChart(m);
+}
+
+function renderChart(m){
+  const days = rangeDays===1?1:(rangeDays||14);
+  const labels=[], calls=[], books=[];
+  for(let i=days-1;i>=0;i--){
+    const d=new Date(); d.setDate(d.getDate()-i); d.setHours(0,0,0,0);
+    const e=new Date(d); e.setHours(23,59,59);
+    labels.push(d.toLocaleDateString('en-AU',{weekday:'short', day:'numeric'}));
+    calls.push(rows.filter(r=>r.lastTouch && r.lastTouch>=d && r.lastTouch<=e).length);
+    books.push(rows.filter(r=>r.apptRaw && r.lastTouch && r.lastTouch>=d && r.lastTouch<=e).length);
+  }
+  const ctx = $('dailyChart');
+  if(dailyChart) dailyChart.destroy();
+  dailyChart = new Chart(ctx,{type:'bar',
+    data:{labels,datasets:[
+      {label:'Calls',data:calls,backgroundColor:'rgba(255,122,26,.75)',borderRadius:6,barPercentage:.55},
+      {label:'Appointments',data:books,backgroundColor:'rgba(47,208,140,.85)',borderRadius:6,barPercentage:.55}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:{color:'#7E8FB2',font:{family:'Space Grotesk',size:12}}}},
+      scales:{x:{ticks:{color:'#7E8FB2',font:{family:'IBM Plex Mono',size:11}},grid:{display:false}},
+        y:{ticks:{color:'#7E8FB2',font:{family:'IBM Plex Mono',size:11},precision:0},grid:{color:'rgba(126,143,178,.1)'}}}}});
+}
+
+/* ================= WIRING ================= */
+document.querySelectorAll('.range button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.range button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active'); rangeDays=+b.dataset.days; render();
+}));
+/* ---- assumption persistence (safe: degrades to session-only if storage unavailable) ---- */
+const ASSUMP_IDS = ['aLoan','aUpfront','aSettle','aCost','aFee'];
+const ASSUMP_DEFAULTS = {aLoan:'500000', aUpfront:'0.6', aSettle:'25', aCost:'0.45', aFee:'500'};
+function saveAssumptions(){
+  try{
+    const o={}; ASSUMP_IDS.forEach(id=>o[id]=$(id).value);
+    localStorage.setItem('sarah-roi', JSON.stringify(o));
+  }catch(e){/* storage unavailable — session-only */}
+}
+function loadAssumptions(){
+  try{
+    const o = JSON.parse(localStorage.getItem('sarah-roi')||'null');
+    if(o) ASSUMP_IDS.forEach(id=>{ if(o[id]!=null) $(id).value=o[id]; });
+  }catch(e){}
+}
+$('resetAssump').addEventListener('click', e=>{
+  e.preventDefault();
+  ASSUMP_IDS.forEach(id=>$(id).value=ASSUMP_DEFAULTS[id]);
+  try{ localStorage.removeItem('sarah-roi'); }catch(e){}
+  render();
+});
+ASSUMP_IDS.forEach(id=>$(id).addEventListener('input',()=>{ saveAssumptions(); render(); }));
+loadAssumptions();
+setInterval(()=>{ $('clock').textContent = new Date().toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',second:'2-digit'}); },1000);
+setInterval(loadSheet, 120000); // refresh every 2 min
+loadSheet();
 </script>
 </body>
-</html>
+</html> 
