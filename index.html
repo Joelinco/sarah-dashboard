@@ -414,7 +414,7 @@ function secsToMin(s){ if(!s) return '—'; const m=Math.floor(s/60), r=Math.rou
 
 /* ================= DATA LOAD (Apps Script JSONP) ================= */
 function loadSheet(){
-  const cb = 'gv_' + Date.now();
+  const cb = 'cb'; // Apps Script hard-codes this callback name
   const timer = setTimeout(()=>{ if(!rows.length) enterDemo(); }, 15000);
   window[cb] = resp => {
     clearTimeout(timer);
@@ -442,10 +442,9 @@ function loadSheet(){
       $('lastSync').textContent = 'Synced ' + new Date().toLocaleTimeString('en-AU');
       render();
     }catch(e){ console.error('Parse failed', e); enterDemo(); }
-    delete window[cb];
   };
   const s = document.createElement('script');
-  s.src = `${FEED_URL}?token=${FEED_TOKEN}&cb=${cb}`;
+  s.src = `${FEED_URL}?token=${FEED_TOKEN}&cb=${cb}&t=${Date.now()}`;
   s.onerror = ()=>{ clearTimeout(timer); enterDemo(); };
   document.body.appendChild(s);
 }
