@@ -371,8 +371,8 @@ footer{margin-top:44px;color:var(--muted);font-size:12px;display:flex;justify-co
 
 <script>
 /* ================= CONFIG ================= */
-const SHEET_ID = '12Bt0PgU_D60Kox9OBESx_kZcDUd4cT3NQcBnKnTB8Y4';
-const SHEET_TAB = 'Sheet4';
+const FEED_URL = 'https://script.google.com/macros/s/AKfycbwiiSN_BKXoLeF9OBnR2jJh-thG7LqfpFoFcq5kiWG5DpMi9DcqOAf-Bex2MJFNUAg/exec';
+const FEED_TOKEN = 'cf-sarah-x8Kp2mQ94Tzr7Lnw';
 
 /* Column letters -> indices (A=0). Matches Sheet4 layout. */
 const COL = {first:0, last:1, email:2, mobile:3, state:4, tz:5, suburb:6, campaign:7,
@@ -412,15 +412,14 @@ function inRange(d){
 }
 function secsToMin(s){ if(!s) return '—'; const m=Math.floor(s/60), r=Math.round(s%60); return m+':'+String(r).padStart(2,'0'); }
 
-/* ================= DATA LOAD (gviz JSONP) ================= */
+/* ================= DATA LOAD (Apps Script JSONP) ================= */
 function loadSheet(){
   const cb = 'gv_' + Date.now();
   const timer = setTimeout(()=>{ if(!rows.length) enterDemo(); }, 6000);
   window[cb] = resp => {
     clearTimeout(timer);
     try{
-      const table = resp.table;
-      const raw = table.rows.map(r => (r.c||[]).map(c => c ? (c.v!=null?c.v:(c.f||'')) : ''));
+      const raw = (resp.rows||[]).map(r => (r||[]).map(v => v==null ? '' : v));
       // header detection: if first row's mobile col isn't a phone-ish value and first col says "First name", drop it
       let data = raw;
       if(data.length && String(data[0][COL.first]).toLowerCase().includes('first')) data = data.slice(1);
@@ -446,7 +445,7 @@ function loadSheet(){
     delete window[cb];
   };
   const s = document.createElement('script');
-  s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?sheet=${encodeURIComponent(SHEET_TAB)}&tqx=responseHandler:${cb}`;
+  s.src = `${FEED_URL}?token=${FEED_TOKEN}&cb=${cb}`;
   s.onerror = ()=>{ clearTimeout(timer); enterDemo(); };
   document.body.appendChild(s);
 }
@@ -721,4 +720,4 @@ setInterval(loadSheet, 120000); // refresh every 2 min
 loadSheet();
 </script>
 </body>
-</html> 
+</html>
