@@ -488,10 +488,10 @@ function metrics(){
   const inR = r => rangeDays===0 ? true : (inRange(r.lastTouch) || inRange(r.apptDate) || (rangeDays>=7));
   const active = rows.filter(r=>!r.dnc);
   const scoped = active.filter(inR);
-  const dialled = scoped.filter(r=>r.attempts>0 || ['Calling','Completed','No Contact'].includes(r.status) || r.status==='Ready'&&r.next==='Evening');
+  const dialled = scoped.filter(r=>r.attempts>0 || ['Calling','Completed','No Contact'].includes(r.status));
   const answered = scoped.filter(r=>['agent_hangup','user_hangup'].includes(r.outcome));
   const booked = scoped.filter(r=>r.apptDate || /appointment/i.test(r.apptRaw) || (r.apptRaw||'').trim()!=='');
-  const totalCalls = dialled.reduce((s,r)=>s+Math.max(r.attempts, r.attempts>0?r.attempts:1),0) || dialled.length;
+  const totalCalls = dialled.reduce((s,r)=>s+Math.max(r.attempts,1),0);
   const durSum = answered.reduce((s,r)=>s+r.duration,0);
   return {contacts:active.length, scoped, dialled, answered, booked, totalCalls,
     avgDur: answered.length? durSum/answered.length : 0,
